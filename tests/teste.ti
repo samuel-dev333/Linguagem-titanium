@@ -1,2 +1,3 @@
-# Primeiro programa Titanium: sintaxe sem ponto e vírgula.
-print("oi")
+# Exemplo inicial da Titanium: texto literal e cálculo inteiro.
+print("oi");
+print{8+7=};

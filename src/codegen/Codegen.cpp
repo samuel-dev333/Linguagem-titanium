@@ -27,7 +27,6 @@ std::unique_ptr<llvm::Module> Codegen::generateModule(
         llvm::Triple(llvm::sys::getDefaultTargetTriple()));
 
     auto* int32Type = llvm::Type::getInt32Ty(context);
-    // LLVM 15+ uses opaque pointers; the C string parameter is ptr.
     auto* bytePointerType = llvm::PointerType::getUnqual(context);
     llvm::Type* putsParameters[] = {bytePointerType};
 
@@ -46,14 +45,20 @@ std::unique_ptr<llvm::Module> Codegen::generateModule(
     llvm::IRBuilder<> builder(entry);
 
     for (const auto& statement : program.statements) {
-        const auto* print = dynamic_cast<const PrintStatement*>(statement.get());
-        if (print == nullptr) {
+        std::string output;
+        if (const auto* print =
+                dynamic_cast<const PrintStatement*>(statement.get())) {
+            output = print->value;
+        } else if (const auto* math =
+                       dynamic_cast<const MathPrintStatement*>(statement.get())) {
+            output = math->expression + "=" + std::to_string(math->result);
+        } else {
             throw std::runtime_error(
                 "Codegen: tipo de instrução ainda não suportado");
         }
 
         auto* text = builder.CreateGlobalString(
-            print->value, "titanium.string", 0, module.get());
+            output, "titanium.string", 0, module.get());
         builder.CreateCall(putsFunction, {text});
     }
 

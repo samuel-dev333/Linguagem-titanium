@@ -13,41 +13,67 @@ Titanium é uma linguagem de programação de sistemas em desenvolvimento. Seu c
 | Build | CMake + Ninja |
 | CI | [![Titanium CI](https://github.com/samuel-dev333/Linguagem-titanium/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/samuel-dev333/Linguagem-titanium/actions/workflows/ci.yml) |
 | Branch principal | main |
-| Último commit | [cad4bb1](https://github.com/samuel-dev333/Linguagem-titanium/commit/cad4bb1) — docs: update project dashboard (2026-12-25) |
-| Dashboard atualizado | 2026-12-25 21:28 UTC |
+| Último commit | Atualizado pelo workflow de dashboard |
+| Dashboard atualizado | Atualizado pelo workflow de dashboard |
 
-[Execução que atualizou este painel](https://github.com/samuel-dev333/Linguagem-titanium/actions/runs/51850612872).
 <!-- TITANIUM-DASHBOARD:END -->
 
 ## Sintaxe inicial
 
-A sintaxe da Titanium está evoluindo para um estilo legível inspirado em Python. Quebras de linha separam instruções e o ponto e vírgula é opcional:
+A sintaxe da Titanium usa instruções terminadas obrigatoriamente por ponto e vírgula. Espaços e tabulações fora de strings são ignorados pelo lexer; espaços dentro de strings são preservados.
+
+### Exibir texto literal
+
+Use parênteses e uma string. O conteúdo é exibido sem avaliação matemática:
 
 ```ti
-print("oi")
-
-print("segunda linha")
+print("8+7=");
+print("Olá, Titanium!");
 ```
+
+Saída:
+
+```text
+8+7=
+Olá, Titanium!
+```
+
+### Calcular e exibir uma expressão inteira
+
+Use chaves e finalize a expressão com `=`. A Titanium calcula a expressão e exibe a expressão compacta junto do resultado:
+
+```ti
+print{8+7=};
+print{2+3*4=};
+print{(2+3)*4=};
+```
+
+Saída:
+
+```text
+8+7=15
+2+3*4=14
+(2+3)*4=20
+```
+
+A precedência matemática é respeitada: multiplicação e divisão antes de adição e subtração; parênteses podem alterar a ordem. Nesta etapa, os cálculos suportam números inteiros de 64 bits e divisão inteira. Divisão por zero e resultados fora do limite são rejeitados.
+
+### Comentários
 
 Comentários começam com `#`:
 
 ```ti
-# Isto é um comentário
-print("Olá, Titanium")
-```
-
-O formato antigo com ponto e vírgula continua aceito:
-
-```ti
-print("oi");
+# Comentário
+print("Olá!");
 ```
 
 ## Estado da implementação
 
-- **Lexer (C++):** reconhece strings, identificadores, parênteses, comentários e quebras de linha.
-- **Parser (C++):** reconhece a instrução `print`, com separação por newline ou ponto e vírgula.
-- **AST (C++):** representa o programa.
-- **Codegen (C++/LLVM):** constrói módulos LLVM.
+- **Lexer (C++):** reconhece strings, identificadores, números inteiros, operadores aritméticos, delimitadores, comentários e quebras de linha.
+- **Parser (C++):** reconhece `print("texto");` e `print{expressão=};`; exige ponto e vírgula em todas as instruções.
+- **Expressões matemáticas:** avalia em tempo de compilação operações inteiras `+`, `-`, `*`, `/`, sinais unários e parênteses.
+- **AST (C++):** representa instruções de texto e de cálculo.
+- **Codegen (C++/LLVM):** constrói módulos LLVM e incorpora o texto final das instruções de saída.
 - **TargetMachine (C++/LLVM):** emite arquivos objeto para o target nativo da máquina hospedeira.
 - **Linker (C++):** invoca Clang ou um driver C compatível para produzir o executável.
 - **titc:** oferece `check`, `emit-ir`, `build` e `--version`.
@@ -59,7 +85,8 @@ O LLVM IR gerado contém uma função nativa `main` que chama a função C `puts
 - A geração de objetos e executáveis é para o **target nativo da máquina hospedeira**.
 - Targets cruzados ainda não estão implementados.
 - O linker externo precisa estar disponível no `PATH` (Clang, `cc` ou `gcc`).
-- Variáveis, tipos, expressões, funções, controle de fluxo e blocos por indentação ainda não estão implementados.
+- Variáveis, tipos, funções, controle de fluxo e blocos por indentação ainda não estão implementados.
+- Os cálculos atuais são inteiros de 64 bits; números decimais e variáveis em expressões ainda não estão implementados.
 - O núcleo `MemoryChecker` implementa e testa regras básicas de ownership, move e empréstimos, mas ainda não analisa programas `.ti`.
 - A API de interoperabilidade multilíngue ainda não está implementada.
 
@@ -129,6 +156,7 @@ Saída esperada:
 
 ```text
 oi
+8+7=15
 ```
 
 Mostrar a versão:
@@ -144,7 +172,7 @@ Mostrar a versão:
 ## Próximas etapas
 
 1. Implementar indentação e blocos no estilo Python.
-2. Implementar variáveis, tipos, inferência e expressões.
+2. Implementar variáveis, tipos e inferência.
 3. Integrar o `MemoryChecker` à AST, ao parser e ao comando `check`.
 4. Implementar funções, controle de fluxo, estruturas e módulos.
 5. Desenvolver a API C ABI/FFI e bindings para interoperabilidade.

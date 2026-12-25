@@ -1,5 +1,6 @@
 #include "titanium/Lexer.hpp"
 
+#include <cctype>
 #include <sstream>
 #include <stdexcept>
 #include <utility>
@@ -50,6 +51,27 @@ void Lexer::scanToken() {
         case ')':
             addToken(TokenType::RightParen);
             return;
+        case '{':
+            addToken(TokenType::LeftBrace);
+            return;
+        case '}':
+            addToken(TokenType::RightBrace);
+            return;
+        case '+':
+            addToken(TokenType::Plus);
+            return;
+        case '-':
+            addToken(TokenType::Minus);
+            return;
+        case '*':
+            addToken(TokenType::Star);
+            return;
+        case '/':
+            addToken(TokenType::Slash);
+            return;
+        case '=':
+            addToken(TokenType::Equal);
+            return;
         case ';':
             addToken(TokenType::Semicolon);
             return;
@@ -70,6 +92,12 @@ void Lexer::scanToken() {
             break;
     }
 
+    if (std::isdigit(static_cast<unsigned char>(c))) {
+        while (std::isdigit(static_cast<unsigned char>(peek()))) advance();
+        addToken(TokenType::Number);
+        return;
+    }
+
     if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_') {
         while (true) {
             const char p = peek();
@@ -78,7 +106,8 @@ void Lexer::scanToken() {
             advance();
         }
         const std::string identifier = source_.substr(start_, current_ - start_);
-        addToken(identifier == "print" ? TokenType::Print : TokenType::Identifier, identifier);
+        addToken(identifier == "print" ? TokenType::Print : TokenType::Identifier,
+                 identifier);
         return;
     }
 
