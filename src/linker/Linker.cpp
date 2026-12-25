@@ -13,15 +13,16 @@ namespace titanium {
 
 void Linker::linkExecutable(const std::string& objectPath,
                             const std::string& outputPath) {
-    llvm::ErrorOr<std::string> linker =
-        llvm::sys::findProgramByName("clang");
-    if (!linker) {
-        linker = llvm::sys::findProgramByName("cc");
+    std::string linkerPath;
+    for (const char* candidateName : {"clang", "cc", "gcc"}) {
+        auto candidate = llvm::sys::findProgramByName(candidateName);
+        if (candidate) {
+            linkerPath = *candidate;
+            break;
+        }
     }
-    if (!linker) {
-        linker = llvm::sys::findProgramByName("gcc");
-    }
-    if (!linker) {
+
+    if (linkerPath.empty()) {
         throw std::runtime_error(
             "Linker: Clang, cc ou gcc não foi encontrado no PATH. "
             "Instale um linker compatível para gerar executáveis.");
@@ -29,7 +30,7 @@ void Linker::linkExecutable(const std::string& objectPath,
 
     // Argumentos separados evitam interpretação pelo shell e injeção de comandos.
     const std::vector<std::string> storage = {
-        *linker, objectPath, "-o", outputPath
+        linkerPath, objectPath, "-o", outputPath
     };
     llvm::SmallVector<llvm::StringRef, 4> arguments;
     for (const auto& argument : storage) {
@@ -39,7 +40,7 @@ void Linker::linkExecutable(const std::string& objectPath,
     std::string errorMessage;
     bool executionFailed = false;
     const int result = llvm::sys::ExecuteAndWait(
-        *linker,
+        linkerPath,
         arguments,
         std::nullopt,
         {},
