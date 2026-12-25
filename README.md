@@ -29,23 +29,32 @@ print("oi");
 
 O ponto e vírgula é obrigatório.
 
-## Arquitetura atual
+## Estado da implementação
 
 - **Lexer:** transforma o código-fonte em tokens.
 - **Parser:** valida a sintaxe e constrói a AST.
 - **AST:** representa o programa.
-- **Codegen:** converte a AST em LLVM IR.
-- **titc:** executável de linha de comando que coordena o frontend e grava o LLVM IR.
+- **Codegen:** constrói módulos LLVM validados.
+- **TargetMachine:** emite arquivos objeto para a arquitetura nativa do computador.
+- **Linker:** invoca Clang ou um driver C compatível para produzir o executável.
+- **titc:** oferece os comandos `check`, `emit-ir`, `build` e `--version`.
 
-O backend atual implementa a instrução `print("texto");`, gerando uma função `main` LLVM que chama a função C `puts`. A função `main` existe no LLVM IR gerado para o ponto de entrada nativo; ela **não** é exigida na sintaxe Titanium.
+A implementação atual reconhece a instrução `print("texto");`. O LLVM IR gerado contém uma função nativa `main` que chama a função C `puts`. A função `main` não é exigida na sintaxe Titanium.
 
-**Limite desta etapa:** o compilador gera LLVM IR textual (`.ll`). Ainda não gera executáveis nativos, bibliotecas compartilhadas, nem implementa o linker. Tipos, variáveis, expressões, módulos e importações ainda não fazem parte do frontend.
+### Limites desta etapa
+
+- A geração de objetos e executáveis é para o **target nativo da máquina hospedeira**.
+- Targets cruzados (por exemplo, compilar para Android a partir do Linux) ainda não estão implementados.
+- O linker externo precisa estar disponível no `PATH` (Clang, `cc` ou `gcc`).
+- Variáveis, tipos, expressões, funções, ownership, borrowing, módulos, bibliotecas compartilhadas e JIT ainda não fazem parte da linguagem implementada.
+- O comando `check` valida a sintaxe atual; análise semântica e verificação de tipos serão etapas futuras.
 
 ## Requisitos
 
 - CMake 3.20 ou superior
 - Compilador C++17
-- LLVM com arquivos de desenvolvimento e pacote CMake
+- LLVM 23.1.8 (configuração usada no CI)
+- Clang ou driver C compatível disponível no PATH para linkedição
 - Ninja (para usar o mesmo gerador do CI)
 
 ## Ferramentas verificadas no CI
@@ -55,9 +64,9 @@ O workflow principal executa em Ubuntu 26.04 e usa:
 - LLVM/Clang 23.1.8 (distribuição oficial estável)
 - CMake e Ninja disponíveis no runner
 - GitHub Actions `actions/checkout@v7`
-- Padrão da linguagem de implementação: C++17
+- Padrão da implementação: C++17
 
-O CI baixa o pacote oficial LLVM 23.1.8 da página de releases do projeto LLVM, valida a versão e os headers necessários, compila o compilador e executa os testes.
+O CI baixa o pacote oficial LLVM 23.1.8 da página de releases do projeto LLVM, valida a versão e os headers necessários, compila o compilador, executa os testes e verifica a criação e execução de um programa nativo.
 
 ## Compilação local
 
@@ -70,23 +79,56 @@ cmake --build build --parallel
 ctest --test-dir build --output-on-failure
 ```
 
-## Compilar um arquivo Titanium para LLVM IR
+## Comandos do compilador
+
+Validar a sintaxe:
 
 ```sh
-./build/titc tests/teste.ti
+./build/titc check tests/teste.ti
 ```
 
-O comando cria `tests/teste.ll`. Para escolher outro destino:
+Gerar LLVM IR:
+
+```sh
+./build/titc emit-ir tests/teste.ti -o build/teste.ll
+```
+
+O comando antigo continua disponível:
 
 ```sh
 ./build/titc tests/teste.ti -o build/teste.ll
 ```
 
-O arquivo `.ll` pode ser inspecionado com ferramentas LLVM, como `llvm-as` e `opt`, quando instaladas.
+Gerar um executável nativo:
+
+```sh
+./build/titc build tests/teste.ti -o build/titanium-hello
+./build/titanium-hello
+```
+
+Saída esperada:
+
+```text
+oi
+```
+
+Mostrar a versão:
+
+```sh
+./build/titc --version
+```
 
 ## Biblioteca padrão
 
-`std/biblioteca.ti` é o ponto inicial reservado para a biblioteca padrão oficial. Está vazio intencionalmente: o Titanium ainda não possui sintaxe de módulos ou importação, portanto não há declarações de biblioteca que possam ser carregadas corretamente nesta etapa.
+`std/biblioteca.ti` é o ponto inicial reservado para a biblioteca padrão oficial. Está vazio intencionalmente: a Titanium ainda não possui sintaxe de módulos ou importação.
+
+## Próximas etapas
+
+1. Completar o pipeline de compilação nativa e suporte a targets configuráveis.
+2. Implementar sistema de tipos e análise semântica.
+3. Implementar segurança de memória por ownership e borrowing.
+4. Adicionar funções, controle de fluxo, estruturas e módulos.
+5. Expandir targets e interoperabilidade multiplataforma.
 
 ## Licença
 
