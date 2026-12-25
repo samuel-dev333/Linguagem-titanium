@@ -5,7 +5,8 @@
 
 namespace {
 
-bool rejects(const auto& operation) {
+template <typename Operation>
+bool rejects(const Operation& operation) {
     try {
         operation();
     } catch (const std::exception&) {
