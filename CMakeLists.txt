@@ -16,12 +16,15 @@ add_definitions(${LLVM_DEFINITIONS})
 llvm_map_components_to_libnames(TITANIUM_LLVM_LIBS
     Core
     Support
+    native
 )
 
 add_library(titanium_frontend
     src/lexer/Lexer.cpp
     src/parser/Parser.cpp
     src/codegen/Codegen.cpp
+    src/codegen/TargetMachine.cpp
+    src/linker/Linker.cpp
 )
 
 target_include_directories(titanium_frontend
@@ -34,6 +37,7 @@ target_link_libraries(titanium_frontend PUBLIC ${TITANIUM_LLVM_LIBS})
 
 add_executable(titc src/main.cpp)
 target_link_libraries(titc PRIVATE titanium_frontend)
+target_compile_definitions(titc PRIVATE TITANIUM_VERSION="${PROJECT_VERSION}")
 
 include(CTest)
 if(BUILD_TESTING)
