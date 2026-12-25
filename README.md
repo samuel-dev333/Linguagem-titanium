@@ -46,8 +46,9 @@ A implementação atual reconhece a instrução `print("texto");`. O LLVM IR ger
 - A geração de objetos e executáveis é para o **target nativo da máquina hospedeira**.
 - Targets cruzados (por exemplo, compilar para Android a partir do Linux) ainda não estão implementados.
 - O linker externo precisa estar disponível no `PATH` (Clang, `cc` ou `gcc`).
-- Variáveis, tipos, expressões, funções, ownership, borrowing, módulos, bibliotecas compartilhadas e JIT ainda não fazem parte da linguagem implementada.
-- O comando `check` valida a sintaxe atual; análise semântica e verificação de tipos serão etapas futuras.
+- A sintaxe de variáveis, tipos e expressões ainda não está implementada; portanto, as regras de memória ainda não estão conectadas ao parser nem ao comando `check`.
+- O `MemoryChecker` já implementa e testa a base semântica de ownership, move, empréstimos `&T`/`&mut T` e escopos, mas ainda não analisa programas `.ti`.
+- Funções, módulos, bibliotecas compartilhadas e JIT ainda não fazem parte da linguagem implementada.
 
 ## Requisitos
 
@@ -125,8 +126,8 @@ Mostrar a versão:
 ## Próximas etapas
 
 1. Completar o pipeline de compilação nativa e suporte a targets configuráveis.
-2. Implementar sistema de tipos e análise semântica.
-3. Implementar segurança de memória por ownership e borrowing.
+2. Integrar o `MemoryChecker` à AST, ao parser e ao comando `check` quando a sintaxe de variáveis e tipos for adicionada.
+3. Implementar sistema de tipos, inferência e análise semântica.
 4. Adicionar funções, controle de fluxo, estruturas e módulos.
 5. Expandir targets e interoperabilidade multiplataforma.
 
