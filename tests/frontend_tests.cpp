@@ -57,7 +57,9 @@ int main() {
         if (comments.statements.size() != 1) return fail(8);
         const std::string commentsIr =
             codegen.generate(comments, "titanium.comments");
-        if (commentsIr.find("texto com espaços") == std::string::npos) return fail(9);
+        // LLVM IR escapes non-ASCII UTF-8 bytes as hexadecimal sequences.
+        if (commentsIr.find("texto com espa") == std::string::npos) return fail(9);
+        if (commentsIr.find("\\C3\\A7") == std::string::npos) return fail(26);
 
         const auto empty = parse("print(\"\");");
         if (codegen.generate(empty, "titanium.empty").empty()) return fail(10);
