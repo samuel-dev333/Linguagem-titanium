@@ -1,27 +1,22 @@
-#include "titanium/Interpreter.hpp"
+#include "titanium/Codegen.hpp"
 #include "titanium/Lexer.hpp"
 #include "titanium/Parser.hpp"
 
-#include <sstream>
-#include <stdexcept>
+#include <exception>
 #include <string>
 
 namespace {
 
-bool parses(const std::string& source) {
+titanium::Program parse(const std::string& source) {
     titanium::Lexer lexer(source);
     const auto tokens = lexer.scanTokens();
     titanium::Parser parser(tokens);
-    const auto program = parser.parseProgram();
-    return program.statements.size() == 1;
+    return parser.parseProgram();
 }
 
 bool rejects(const std::string& source) {
     try {
-        titanium::Lexer lexer(source);
-        const auto tokens = lexer.scanTokens();
-        titanium::Parser parser(tokens);
-        (void)parser.parseProgram();
+        (void)parse(source);
     } catch (const std::exception&) {
         return true;
     }
@@ -31,21 +26,32 @@ bool rejects(const std::string& source) {
 } // namespace
 
 int main() {
-    if (!parses("print(\"oi\");")) return 1;
-    if (!parses("print(\"\");")) return 2;
-    if (!rejects("print(\"oi\")")) return 3;
-    if (!rejects("print(\"texto sem fim);")) return 4;
-    if (!rejects("print(\"oi\"); print;")) return 5;
+    try {
+        const auto program = parse("print(\"oi\");");
+        if (program.statements.size() != 1) return 1;
 
-    titanium::Lexer lexer("print(\"oi\");");
-    const auto tokens = lexer.scanTokens();
-    titanium::Parser parser(tokens);
-    const auto program = parser.parseProgram();
+        titanium::Codegen codegen;
+        const std::string ir = codegen.generate(program, "titanium.test");
+        if (ir.find("define i32 @main") == std::string::npos) return 2;
+        if (ir.find("@puts") == std::string::npos) return 3;
+        if (ir.find("oi") == std::string::npos) return 4;
 
-    std::ostringstream output;
-    titanium::Interpreter interpreter;
-    interpreter.run(program, output);
-    if (output.str() != "oi\n") return 6;
+        const auto multiple = parse("print(\"um\"); print(\"dois\");");
+        if (multiple.statements.size() != 2) return 5;
+        const std::string multipleIr =
+            codegen.generate(multiple, "titanium.multiple");
+        if (multipleIr.find("um") == std::string::npos) return 6;
+        if (multipleIr.find("dois") == std::string::npos) return 7;
+
+        const auto empty = parse("print(\"\");");
+        if (codegen.generate(empty, "titanium.empty").empty()) return 8;
+
+        if (!rejects("print(\"oi\")")) return 9;
+        if (!rejects("print(\"texto sem fim);")) return 10;
+        if (!rejects("print;")) return 11;
+    } catch (const std::exception&) {
+        return 12;
+    }
 
     return 0;
 }

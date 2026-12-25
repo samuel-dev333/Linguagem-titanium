@@ -1,0 +1,69 @@
+#include "titanium/Codegen.hpp"
+
+#include <llvm/IR/BasicBlock.h>
+#include <llvm/IR/Constants.h>
+#include <llvm/IR/Function.h>
+#include <llvm/IR/IRBuilder.h>
+#include <llvm/IR/LLVMContext.h>
+#include <llvm/IR/Module.h>
+#include <llvm/IR/Type.h>
+#include <llvm/IR/Verifier.h>
+#include <llvm/Support/Host.h>
+#include <llvm/Support/raw_ostream.h>
+
+#include <memory>
+#include <stdexcept>
+#include <string>
+
+namespace titanium {
+
+std::string Codegen::generate(const Program& program,
+                              const std::string& moduleName) const {
+    llvm::LLVMContext context;
+    auto module = std::make_unique<llvm::Module>(moduleName, context);
+    module->setTargetTriple(llvm::sys::getDefaultTargetTriple());
+
+    auto* int32Type = llvm::Type::getInt32Ty(context);
+    auto* bytePointerType = llvm::Type::getInt8PtrTy(context);
+
+    auto* putsType = llvm::FunctionType::get(
+        int32Type, {bytePointerType}, false);
+    auto putsFunction = module->getOrInsertFunction("puts", putsType);
+
+    auto* mainType = llvm::FunctionType::get(int32Type, false);
+    auto* mainFunction = llvm::Function::Create(
+        mainType,
+        llvm::Function::ExternalLinkage,
+        "main",
+        module.get());
+
+    auto* entry = llvm::BasicBlock::Create(context, "entry", mainFunction);
+    llvm::IRBuilder<> builder(entry);
+
+    for (const auto& statement : program.statements) {
+        const auto* print = dynamic_cast<const PrintStatement*>(statement.get());
+        if (print == nullptr) {
+            throw std::runtime_error(
+                "Codegen: tipo de instrução ainda não suportado");
+        }
+
+        auto* text = builder.CreateGlobalStringPtr(
+            print->value, "titanium.string", 0, module.get());
+        builder.CreateCall(putsFunction, {text});
+    }
+
+    builder.CreateRet(llvm::ConstantInt::get(int32Type, 0));
+
+    if (llvm::verifyModule(*module, &llvm::errs())) {
+        throw std::runtime_error(
+            "Codegen: o LLVM rejeitou o módulo gerado");
+    }
+
+    std::string ir;
+    llvm::raw_string_ostream output(ir);
+    module->print(output, nullptr);
+    output.flush();
+    return ir;
+}
+
+} // namespace titanium

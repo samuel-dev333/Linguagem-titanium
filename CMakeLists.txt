@@ -1,26 +1,41 @@
 cmake_minimum_required(VERSION 3.20)
-project(Titanium VERSION 0.1.0 LANGUAGES CXX)
+project(Titanium VERSION 0.2.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-add_executable(titc
-    src/main.cpp
+find_package(LLVM REQUIRED CONFIG)
+
+message(STATUS "Using LLVM ${LLVM_PACKAGE_VERSION}")
+message(STATUS "LLVMConfig.cmake: ${LLVM_DIR}")
+
+llvm_map_components_to_libnames(TITANIUM_LLVM_LIBS
+    Core
+    Support
+)
+
+add_library(titanium_frontend
     src/lexer/Lexer.cpp
     src/parser/Parser.cpp
-    src/runtime/Interpreter.cpp
+    src/codegen/Codegen.cpp
 )
-target_include_directories(titc PRIVATE include)
+
+target_include_directories(titanium_frontend
+    PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+        ${LLVM_INCLUDE_DIRS}
+)
+
+target_compile_definitions(titanium_frontend PRIVATE ${LLVM_DEFINITIONS})
+target_link_libraries(titanium_frontend PUBLIC ${TITANIUM_LLVM_LIBS})
+
+add_executable(titc src/main.cpp)
+target_link_libraries(titc PRIVATE titanium_frontend)
 
 include(CTest)
 if(BUILD_TESTING)
-    add_executable(titanium_frontend_tests
-        tests/frontend_tests.cpp
-        src/lexer/Lexer.cpp
-        src/parser/Parser.cpp
-        src/runtime/Interpreter.cpp
-    )
-    target_include_directories(titanium_frontend_tests PRIVATE include)
+    add_executable(titanium_frontend_tests tests/frontend_tests.cpp)
+    target_link_libraries(titanium_frontend_tests PRIVATE titanium_frontend)
     add_test(NAME titanium_frontend_tests COMMAND titanium_frontend_tests)
 endif()
