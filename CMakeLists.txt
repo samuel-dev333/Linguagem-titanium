@@ -25,6 +25,7 @@ add_library(titanium_frontend
     src/codegen/Codegen.cpp
     src/codegen/TargetMachine.cpp
     src/linker/Linker.cpp
+    src/semantic/MemoryChecker.cpp
 )
 
 target_include_directories(titanium_frontend
@@ -44,4 +45,8 @@ if(BUILD_TESTING)
     add_executable(titanium_frontend_tests tests/frontend_tests.cpp)
     target_link_libraries(titanium_frontend_tests PRIVATE titanium_frontend)
     add_test(NAME titanium_frontend_tests COMMAND titanium_frontend_tests)
+
+    add_executable(titanium_memory_checker_tests tests/memory_checker_tests.cpp)
+    target_link_libraries(titanium_memory_checker_tests PRIVATE titanium_frontend)
+    add_test(NAME titanium_memory_checker_tests COMMAND titanium_memory_checker_tests)
 endif()
