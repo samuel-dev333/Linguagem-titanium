@@ -71,5 +71,6 @@ jobs:
           ./build/titc build tests/teste.ti -o build/titanium-smoke
           test -x build/titanium-smoke
           output="$(./build/titanium-smoke)"
-          test "$output" = "oi"
-          echo "Native executable output: $output"
+          expected=$(printf 'oi\n8+7=15')
+          test "$output" = "$expected"
+          printf 'Native executable output:\n%s\n' "$output"
