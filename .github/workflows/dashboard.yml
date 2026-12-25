@@ -48,7 +48,7 @@ jobs:
           start = "<!-- TITANIUM-DASHBOARD:START -->"
           end = "<!-- TITANIUM-DASHBOARD:END -->"
           if readme.count(start) != 1 or readme.count(end) != 1:
-              print("README.md precisa conter exatamente um par de marcadores do dashboard.", file=sys.stderr)
+              print("README.md must contain exactly one pair of dashboard markers.", file=sys.stderr)
               sys.exit(1)
 
           version_match = re.search(
@@ -57,7 +57,7 @@ jobs:
               re.IGNORECASE,
           )
           if not version_match:
-              print("Não foi possível obter a versão Titanium do CMakeLists.txt.", file=sys.stderr)
+              print("Could not read the Titanium version from CMakeLists.txt.", file=sys.stderr)
               sys.exit(1)
           version = version_match.group(1)
 
@@ -69,20 +69,20 @@ jobs:
           run_url = os.environ["RUN_URL"]
 
           dashboard = textwrap.dedent(f"""\
-              ## 📊 Dashboard do projeto
+              ## 📊 Project Dashboard
 
-              | Informação | Estado |
+              | Information | Status |
               |---|---|
-              | Versão | {version} |
-              | Implementação do compilador | C++17 |
+              | Version | {version} |
+              | Compiler implementation | C++17 |
               | Backend | LLVM 23.1.8 |
               | Build | CMake + Ninja |
               | CI | [![Titanium CI](https://github.com/{repository}/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/{repository}/actions/workflows/ci.yml) |
-              | Branch principal | main |
-              | Último commit | [{commit}](https://github.com/{repository}/commit/{commit}) — {commit_subject} ({commit_date}) |
-              | Dashboard atualizado | {updated} |
+              | Default branch | main |
+              | Latest commit | [{commit}](https://github.com/{repository}/commit/{commit}) — {commit_subject} ({commit_date}) |
+              | Dashboard updated | {updated} |
 
-              [Execução que atualizou este painel]({run_url}).
+              [Workflow run that updated this dashboard]({run_url}).
           """).strip()
 
           before, remainder = readme.split(start, 1)

@@ -3,20 +3,20 @@
 Titanium é uma linguagem de programação de sistemas em desenvolvimento. Seu compilador, `titc`, tem núcleo em C++ e usa LLVM para gerar código de máquina nativo por meio de LLVM IR.
 
 <!-- TITANIUM-DASHBOARD:START -->
-## 📊 Dashboard do projeto
+## 📊 Project Dashboard
 
-| Informação | Estado |
+| Information | Status |
 |---|---|
-| Versão | 1.26.2.1 |
-| Implementação do compilador | C++17 |
+| Version | 1.26.2.1 |
+| Compiler implementation | C++17 |
 | Backend | LLVM 23.1.8 |
 | Build | CMake + Ninja |
 | CI | [![Titanium CI](https://github.com/samuel-dev333/Linguagem-titanium/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/samuel-dev333/Linguagem-titanium/actions/workflows/ci.yml) |
-| Branch principal | main |
-| Último commit | [4f24d77](https://github.com/samuel-dev333/Linguagem-titanium/commit/4f24d77) — docs: update project dashboard (2026-12-25) |
-| Dashboard atualizado | 2026-12-25 23:21 UTC |
+| Default branch | main |
+| Latest commit | [83993a9](https://github.com/samuel-dev333/Linguagem-titanium/commit/83993a950b3d9834faf2ee35bb2845da53f12c08) |
+| Dashboard updated | 2026-12-25 23:23 UTC |
 
-[Execução que atualizou este painel](https://github.com/samuel-dev333/Linguagem-titanium/actions/runs/51863468893).
+[Workflow run that updated this dashboard](https://github.com/samuel-dev333/Linguagem-titanium/actions/workflows/dashboard.yml).
 <!-- TITANIUM-DASHBOARD:END -->
 
 ## Sintaxe inicial
