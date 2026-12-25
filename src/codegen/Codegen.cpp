@@ -18,9 +18,10 @@
 
 namespace titanium {
 
-std::string Codegen::generate(const Program& program,
-                              const std::string& moduleName) const {
-    llvm::LLVMContext context;
+std::unique_ptr<llvm::Module> Codegen::generateModule(
+    const Program& program,
+    const std::string& moduleName,
+    llvm::LLVMContext& context) const {
     auto module = std::make_unique<llvm::Module>(moduleName, context);
     module->setTargetTriple(
         llvm::Triple(llvm::sys::getDefaultTargetTriple()));
@@ -51,7 +52,6 @@ std::string Codegen::generate(const Program& program,
                 "Codegen: tipo de instrução ainda não suportado");
         }
 
-        // CreateGlobalString returns ptr in LLVM's opaque-pointer model.
         auto* text = builder.CreateGlobalString(
             print->value, "titanium.string", 0, module.get());
         builder.CreateCall(putsFunction, {text});
@@ -63,6 +63,14 @@ std::string Codegen::generate(const Program& program,
         throw std::runtime_error(
             "Codegen: o LLVM rejeitou o módulo gerado");
     }
+
+    return module;
+}
+
+std::string Codegen::generate(const Program& program,
+                              const std::string& moduleName) const {
+    llvm::LLVMContext context;
+    auto module = generateModule(program, moduleName, context);
 
     std::string ir;
     llvm::raw_string_ostream output(ir);
