@@ -26,16 +26,31 @@ O backend atual implementa a instrução `print("texto");`, gerando uma função
 
 ## Requisitos
 
-- CMake 3.20+
+- CMake 3.20 ou superior
 - Compilador C++17
-- LLVM com arquivos de desenvolvimento e CMake package
+- LLVM com arquivos de desenvolvimento e pacote CMake
+- Ninja (para usar o mesmo gerador do CI)
+
+## Ferramentas verificadas no CI
+
+O workflow principal usa versões estáveis atuais e executa em Ubuntu 26.04:
+
+- LLVM/Clang 23.1.x
+- CMake 4.5.1
+- Ninja 1.13.2
+- GitHub Actions `actions/checkout@v7`
+- Padrão da linguagem de implementação: C++17
+
+O CI instala LLVM 23 a partir do repositório oficial apt.llvm.org e verifica os componentes antes de compilar.
+
+## Compilação local
 
 É necessário informar ao CMake onde está o pacote LLVM. Em sistemas com `llvm-config`:
 
 ```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
   -DLLVM_DIR="$(llvm-config --cmakedir)"
-cmake --build build --config Release
+cmake --build build --parallel
 ctest --test-dir build --output-on-failure
 ```
 
