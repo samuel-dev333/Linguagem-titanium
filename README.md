@@ -11,12 +11,12 @@ Titanium é uma linguagem de programação de sistemas em desenvolvimento. Seu c
 | Implementação do compilador | C++17 |
 | Backend | LLVM 23.1.8 |
 | Build | CMake + Ninja |
-| CI | [![Titanium CI](https://github.com/\samuel-dev333/Linguagem-titanium/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/\samuel-dev333/Linguagem-titanium/actions/workflows/ci.yml) |
+| CI | [![Titanium CI](https://github.com/samuel-dev333/Linguagem-titanium/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/samuel-dev333/Linguagem-titanium/actions/workflows/ci.yml) |
 | Branch principal | main |
-| Último commit | [55c77d4](https://github.com/\samuel-dev333/Linguagem-titanium/commit/55c77d4) — fix(ci): correct GitHub Actions dashboard expressions (2026-12-25) |
+| Último commit | [a3ea9fa](https://github.com/samuel-dev333/Linguagem-titanium/commit/a3ea9fa) — docs: update project dashboard (2026-12-25) |
 | Dashboard atualizado | 2026-12-25 17:49 UTC |
 
-[Execução que atualizou este painel](\https://github.com/\samuel-dev333/Linguagem-titanium/actions/runs/\51824511268).
+[Execução que atualizou este painel](https://github.com/samuel-dev333/Linguagem-titanium/actions/runs/51824524500).
 <!-- TITANIUM-DASHBOARD:END -->
 
 ## Sintaxe inicial
