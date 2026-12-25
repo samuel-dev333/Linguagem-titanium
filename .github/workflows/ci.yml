@@ -54,12 +54,22 @@ jobs:
       - name: Build
         run: cmake --build build --parallel 2
 
-      - name: Run tests
+      - name: Run unit tests
         run: ctest --test-dir build --output-on-failure
 
-      - name: Generate LLVM IR
+      - name: Verify CLI and LLVM IR generation
         run: |
-          ./build/titc tests/teste.ti -o build/teste.ll
+          ./build/titc --version
+          ./build/titc check tests/teste.ti
+          ./build/titc emit-ir tests/teste.ti -o build/teste.ll
           test -s build/teste.ll
           grep -q 'define.*@main' build/teste.ll
           grep -q '@puts' build/teste.ll
+
+      - name: Build and execute native smoke test
+        run: |
+          ./build/titc build tests/teste.ti -o build/titanium-smoke
+          test -x build/titanium-smoke
+          output="$(./build/titanium-smoke)"
+          test "$output" = "oi"
+          echo "Native executable output: $output"
