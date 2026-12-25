@@ -24,10 +24,12 @@ std::string Codegen::generate(const Program& program,
     module->setTargetTriple(llvm::sys::getDefaultTargetTriple());
 
     auto* int32Type = llvm::Type::getInt32Ty(context);
-    auto* bytePointerType = llvm::Type::getInt8PtrTy(context);
+    // LLVM 15+ uses opaque pointers; the C string parameter is ptr.
+    auto* bytePointerType = llvm::PointerType::getUnqual(context);
+    llvm::Type* putsParameters[] = {bytePointerType};
 
     auto* putsType = llvm::FunctionType::get(
-        int32Type, {bytePointerType}, false);
+        int32Type, putsParameters, false);
     auto putsFunction = module->getOrInsertFunction("puts", putsType);
 
     auto* mainType = llvm::FunctionType::get(int32Type, false);
