@@ -5,7 +5,7 @@ Titanium é uma linguagem de programação de sistemas em desenvolvimento. Seu c
 <!-- TITANIUM-DASHBOARD:START -->
 ## 📊 Dashboard do projeto
 
-| Informação | Estado |
+| information | Estado |
 |---|---|
 | Versão | 1.26.2.1 |
 | Implementação do compilador | C++17 |
