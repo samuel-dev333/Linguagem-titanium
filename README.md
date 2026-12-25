@@ -68,7 +68,7 @@ Comentários começam com `#`:
 print("Olá!");
 ```
 
-## Estado da implementação
+## implementation status 
 
 - **Lexer (C++):** reconhece strings, identificadores, números inteiros, operadores aritméticos, delimitadores, comentários e quebras de linha.
 - **Parser (C++):** reconhece `print("texto");` e `print{expressão=};`; exige ponto e vírgula em todas as instruções.
@@ -179,6 +179,6 @@ Mostrar a versão:
 5. Desenvolver a API C ABI/FFI e bindings para interoperabilidade.
 6. Expandir targets e validar builds nativos em diferentes arquiteturas.
 
-## Licença
+## License
 
 Apache License 2.0. Consulte `LICENSE`.
