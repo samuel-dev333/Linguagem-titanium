@@ -14,18 +14,23 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install --yes cmake ninja-build llvm-dev
+          sudo apt-get install --yes cmake ninja-build llvm-18-dev
+
+      - name: Verify LLVM development installation
+        run: |
+          llvm-config-18 --version
+          test -f "$(llvm-config-18 --includedir)/llvm/Support/Host.h"
 
       - name: Configure
         run: |
           cmake -S . -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
-            -DLLVM_DIR="$(llvm-config --cmakedir)"
+            -DLLVM_DIR="$(llvm-config-18 --cmakedir)"
 
       - name: Build
         run: cmake --build build --parallel 2
