@@ -9,6 +9,7 @@
 #include <llvm/IR/Type.h>
 #include <llvm/IR/Verifier.h>
 #include <llvm/TargetParser/Host.h>
+#include <llvm/TargetParser/Triple.h>
 #include <llvm/Support/raw_ostream.h>
 
 #include <memory>
@@ -21,7 +22,8 @@ std::string Codegen::generate(const Program& program,
                               const std::string& moduleName) const {
     llvm::LLVMContext context;
     auto module = std::make_unique<llvm::Module>(moduleName, context);
-    module->setTargetTriple(llvm::sys::getDefaultTargetTriple());
+    module->setTargetTriple(
+        llvm::Triple(llvm::sys::getDefaultTargetTriple()));
 
     auto* int32Type = llvm::Type::getInt32Ty(context);
     // LLVM 15+ uses opaque pointers; the C string parameter is ptr.
@@ -49,7 +51,8 @@ std::string Codegen::generate(const Program& program,
                 "Codegen: tipo de instrução ainda não suportado");
         }
 
-        auto* text = builder.CreateGlobalStringPtr(
+        // CreateGlobalString returns ptr in LLVM's opaque-pointer model.
+        auto* text = builder.CreateGlobalString(
             print->value, "titanium.string", 0, module.get());
         builder.CreateCall(putsFunction, {text});
     }
