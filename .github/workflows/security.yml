@@ -12,7 +12,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: titanium-security-\${{ github.ref }}
+  group: titanium-security-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -38,7 +38,7 @@ jobs:
             --severity ERROR --error --sarif --output semgrep.sarif
 
       - name: Upload Semgrep SARIF
-        if: \${{ always() && hashFiles('semgrep.sarif') != '' }}
+        if: ${{ always() && hashFiles('semgrep.sarif') != '' }}
         uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           sarif_file: semgrep.sarif
@@ -72,7 +72,7 @@ jobs:
         uses: super-linter/super-linter@2da136927bd4a73596db63044b504547c62cb854 # v9.0.0
         env:
           DEFAULT_BRANCH: main
-          GITHUB_TOKEN: \${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
           VALIDATE_ALL_CODEBASE: true
           FILTER_REGEX_INCLUDE: '^[.]github/.*[.]ya?ml$'
           VALIDATE_GITHUB_ACTIONS: true
@@ -101,7 +101,7 @@ jobs:
           cache-db: false
 
       - name: Upload Grype SARIF
-        if: \${{ always() && hashFiles('grype.sarif') != '' }}
+        if: ${{ always() && hashFiles('grype.sarif') != '' }}
         uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           sarif_file: grype.sarif
@@ -169,7 +169,7 @@ jobs:
       contents: read
     steps:
       - name: Review dependency changes
-        uses: actions/dependency-review-action@bbc44d14a204704704ccc493733cc24173895ae77e # v5.0.1
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733cc24173895ae77e # v5.0.1
         with:
           fail-on-severity: high
           show-patched-versions: true
