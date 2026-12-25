@@ -24,7 +24,7 @@ jobs:
       - name: Verify LLVM development installation
         run: |
           llvm-config-18 --version
-          test -f "$(llvm-config-18 --includedir)/llvm/Support/Host.h"
+          test -f "$(llvm-config-18 --includedir)/llvm/TargetParser/Host.h"
 
       - name: Configure
         run: |
