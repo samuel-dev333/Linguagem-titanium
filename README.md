@@ -13,10 +13,10 @@ Titanium é uma linguagem de programação de sistemas em desenvolvimento. Seu c
 | Build | CMake + Ninja |
 | CI | [![Titanium CI](https://github.com/samuel-dev333/Linguagem-titanium/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/samuel-dev333/Linguagem-titanium/actions/workflows/ci.yml) |
 | Branch principal | main |
-| Último commit | [61c2844](https://github.com/samuel-dev333/Linguagem-titanium/commit/61c2844) — ci: verify native executable generation and execution (2026-12-25) |
+| Último commit | [01ac668](https://github.com/samuel-dev333/Linguagem-titanium/commit/01ac668) — docs: document native compiler milestone and CLI (2026-12-25) |
 | Dashboard atualizado | 2026-12-25 18:11 UTC |
 
-[Execução que atualizou este painel](https://github.com/samuel-dev333/Linguagem-titanium/actions/runs/51827119413).
+[Execução que atualizou este painel](https://github.com/samuel-dev333/Linguagem-titanium/actions/runs/51827122625).
 <!-- TITANIUM-DASHBOARD:END -->
 
 ## Sintaxe inicial
