@@ -19,6 +19,7 @@ if(BUILD_TESTING)
         tests/frontend_tests.cpp
         src/lexer/Lexer.cpp
         src/parser/Parser.cpp
+        src/runtime/Interpreter.cpp
     )
     target_include_directories(titanium_frontend_tests PRIVATE include)
     add_test(NAME titanium_frontend_tests COMMAND titanium_frontend_tests)
