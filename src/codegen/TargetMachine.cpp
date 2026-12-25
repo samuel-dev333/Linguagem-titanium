@@ -46,7 +46,7 @@ void TargetMachine::emitObject(llvm::Module& module,
             "generic",
             "",
             options,
-            std::nullopt,
+            std::optional<llvm::Reloc::Model>{llvm::Reloc::PIC_},
             std::nullopt,
             llvm::CodeGenOptLevel::Default));
 
