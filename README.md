@@ -13,9 +13,10 @@ Titanium é uma linguagem de programação de sistemas em desenvolvimento. Seu c
 | Build | CMake + Ninja |
 | CI | [![Titanium CI](https://github.com/samuel-dev333/Linguagem-titanium/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/samuel-dev333/Linguagem-titanium/actions/workflows/ci.yml) |
 | Branch principal | main |
-| Último commit | Atualizado pelo workflow de dashboard |
-| Dashboard atualizado | Atualizado pelo workflow de dashboard |
+| Último commit | [4dd918d](https://github.com/samuel-dev333/Linguagem-titanium/commit/4dd918d) — feat: add integer math print syntax and require semicolons (2026-12-25) |
+| Dashboard atualizado | 2026-12-25 21:35 UTC |
 
+[Execução que atualizou este painel](https://github.com/samuel-dev333/Linguagem-titanium/actions/runs/51851471720).
 <!-- TITANIUM-DASHBOARD:END -->
 
 ## Sintaxe inicial
