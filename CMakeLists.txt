@@ -10,6 +10,9 @@ find_package(LLVM REQUIRED CONFIG)
 message(STATUS "Using LLVM ${LLVM_PACKAGE_VERSION}")
 message(STATUS "LLVMConfig.cmake: ${LLVM_DIR}")
 
+# LLVM_DEFINITIONS already contains compiler -D flags.
+add_definitions(${LLVM_DEFINITIONS})
+
 llvm_map_components_to_libnames(TITANIUM_LLVM_LIBS
     Core
     Support
@@ -27,7 +30,6 @@ target_include_directories(titanium_frontend
         ${LLVM_INCLUDE_DIRS}
 )
 
-target_compile_definitions(titanium_frontend PRIVATE ${LLVM_DEFINITIONS})
 target_link_libraries(titanium_frontend PUBLIC ${TITANIUM_LLVM_LIBS})
 
 add_executable(titc src/main.cpp)
