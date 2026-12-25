@@ -32,7 +32,7 @@ print("8+7=");
 print("Olá, Titanium!");
 ```
 
-Saída:
+Exit:
 
 ```text
 8+7=
@@ -49,7 +49,7 @@ print{2+3*4=};
 print{(2+3)*4=};
 ```
 
-Saída:
+Exit:
 
 ```text
 8+7=15
@@ -59,7 +59,7 @@ Saída:
 
 A precedência matemática é respeitada: multiplicação e divisão antes de adição e subtração; parênteses podem alterar a ordem. Nesta etapa, os cálculos suportam números inteiros de 64 bits e divisão inteira. Divisão por zero e resultados fora do limite são rejeitados.
 
-### Comentários
+### comment
 
 Comentários começam com `#`:
 
