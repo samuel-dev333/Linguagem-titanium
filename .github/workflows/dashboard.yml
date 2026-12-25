@@ -28,8 +28,8 @@ jobs:
 
       - name: Generate dashboard
         env:
-          REPOSITORY: \${{ github.repository }}
-          RUN_URL: \${{ github.server_url }}/\${{ github.repository }}/actions/runs/\${{ github.run_id }}
+          REPOSITORY: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           python3 - <<'PY'
           import datetime
