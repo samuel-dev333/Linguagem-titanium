@@ -2,6 +2,21 @@
 
 Titanium é uma linguagem de programação de sistemas em desenvolvimento. Seu compilador, `titc`, é implementado em C++ e usa LLVM para gerar LLVM IR.
 
+<!-- TITANIUM-DASHBOARD:START -->
+## 📊 Dashboard do projeto
+
+| Informação | Estado |
+|---|---|
+| Versão | `1.26.2.1` |
+| Implementação do compilador | C++17 |
+| Backend | LLVM 23.1.8 |
+| Build | CMake + Ninja |
+| CI | [![Titanium CI](https://github.com/samuel-dev333/Linguagem-titanium/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/samuel-dev333/Linguagem-titanium/actions/workflows/ci.yml) |
+| Branch principal | `main` |
+
+Este painel é atualizado automaticamente pelo workflow `dashboard.yml`.
+<!-- TITANIUM-DASHBOARD:END -->
+
 ## Sintaxe inicial
 
 Programas Titanium são escritos diretamente no arquivo `.ti`. Não é necessário declarar `fn main()` nem usar chaves:
@@ -33,15 +48,14 @@ O backend atual implementa a instrução `print("texto");`, gerando uma função
 
 ## Ferramentas verificadas no CI
 
-O workflow principal usa versões estáveis atuais e executa em Ubuntu 26.04:
+O workflow principal executa em Ubuntu 26.04 e usa:
 
-- LLVM/Clang 23.1.x
-- CMake 4.5.1
-- Ninja 1.13.2
+- LLVM/Clang 23.1.8 (distribuição oficial estável)
+- CMake e Ninja disponíveis no runner
 - GitHub Actions `actions/checkout@v7`
 - Padrão da linguagem de implementação: C++17
 
-O CI instala LLVM 23 a partir do repositório oficial apt.llvm.org e verifica os componentes antes de compilar.
+O CI baixa o pacote oficial LLVM 23.1.8 da página de releases do projeto LLVM, valida a versão e os headers necessários, compila o compilador e executa os testes.
 
 ## Compilação local
 
