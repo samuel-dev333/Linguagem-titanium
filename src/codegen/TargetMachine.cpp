@@ -4,11 +4,12 @@
 #include <llvm/IR/Module.h>
 #include <llvm/Support/CodeGen.h>
 #include <llvm/Support/FileSystem.h>
-#include <llvm/TargetParser/Host.h>
+#include <llvm/Support/Host.h>
 #include <llvm/Support/TargetSelect.h>
 #include <llvm/Support/raw_ostream.h>
 #include <llvm/MC/TargetRegistry.h>
 #include <llvm/Target/TargetMachine.h>
+#include <llvm/TargetParser/Triple.h>
 
 #include <memory>
 #include <optional>
@@ -28,10 +29,11 @@ void TargetMachine::emitObject(llvm::Module& module,
             "LLVM: não foi possível inicializar o assembler printer nativo");
     }
 
-    const std::string triple = llvm::sys::getDefaultTargetTriple();
+    const llvm::Triple targetTriple(
+        llvm::sys::getDefaultTargetTriple());
     std::string targetError;
     const llvm::Target* target =
-        llvm::TargetRegistry::lookupTarget(triple, targetError);
+        llvm::TargetRegistry::lookupTarget(targetTriple, targetError);
     if (target == nullptr) {
         throw std::runtime_error(
             "LLVM: target nativo indisponível: " + targetError);
@@ -40,7 +42,7 @@ void TargetMachine::emitObject(llvm::Module& module,
     llvm::TargetOptions options;
     std::unique_ptr<llvm::TargetMachine> machine(
         target->createTargetMachine(
-            triple,
+            targetTriple,
             "generic",
             "",
             options,
@@ -53,7 +55,7 @@ void TargetMachine::emitObject(llvm::Module& module,
             "LLVM: não foi possível criar a máquina de destino");
     }
 
-    module.setTargetTriple(triple);
+    module.setTargetTriple(targetTriple);
     module.setDataLayout(machine->createDataLayout());
 
     std::error_code fileError;
@@ -67,7 +69,7 @@ void TargetMachine::emitObject(llvm::Module& module,
 
     llvm::legacy::PassManager passes;
     if (machine->addPassesToEmitFile(
-            passes, output, nullptr, llvm::CodeGenFileType::Object)) {
+            passes, output, nullptr, llvm::CodeGenFileType::ObjectFile)) {
         throw std::runtime_error(
             "LLVM: o target atual não oferece emissão de arquivos objeto");
     }
