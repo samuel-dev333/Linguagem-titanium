@@ -5,7 +5,7 @@ Titanium é uma linguagem de programação de sistemas em desenvolvimento. Seu c
 <!-- TITANIUM-DASHBOARD:START -->
 ## 📊 Dashboard do projeto
 
-| information | Estado |
+| Informação | Estado |
 |---|---|
 | Versão | 1.26.2.1 |
 | Implementação do compilador | C++17 |
@@ -13,10 +13,10 @@ Titanium é uma linguagem de programação de sistemas em desenvolvimento. Seu c
 | Build | CMake + Ninja |
 | CI | [![Titanium CI](https://github.com/samuel-dev333/Linguagem-titanium/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/samuel-dev333/Linguagem-titanium/actions/workflows/ci.yml) |
 | Branch principal | main |
-| Último commit | [94f016c](https://github.com/samuel-dev333/Linguagem-titanium/commit/94f016c) — Update README.md (2026-12-25) |
-| Dashboard atualizado | 2026-12-25 18:23 UTC |
+| Último commit | [9fb8462](https://github.com/samuel-dev333/Linguagem-titanium/commit/9fb8462) — Fix table header formatting in README.md (2026-12-25) |
+| Dashboard atualizado | 2026-12-25 18:26 UTC |
 
-[Execução que atualizou este painel](https://github.com/samuel-dev333/Linguagem-titanium/actions/runs/51828633283).
+[Execução que atualizou este painel](https://github.com/samuel-dev333/Linguagem-titanium/actions/runs/51829081217).
 <!-- TITANIUM-DASHBOARD:END -->
 
 ## Sintaxe inicial
