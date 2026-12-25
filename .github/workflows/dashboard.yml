@@ -21,10 +21,11 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Checkout main
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Generate dashboard
         env:
@@ -90,15 +91,21 @@ jobs:
           readme_path.write_text(updated_readme, encoding="utf-8")
           PY
 
-      - name: Commit README update
+      - name: Commit README update through GitHub API
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
         run: |
+          set -euo pipefail
           if git diff --quiet -- README.md; then
             echo "README.md já está atualizado."
             exit 0
           fi
 
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add README.md
-          git commit -m "docs: update project dashboard"
-          git push origin HEAD:main
+          CONTENT="$(base64 -w0 README.md)"
+          CURRENT_SHA="$(gh api "repos/$GITHUB_REPOSITORY/contents/README.md" --jq .sha)"
+          gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/README.md" \
+            -f message="docs: update project dashboard" \
+            -f content="$CONTENT" \
+            -f sha="$CURRENT_SHA" \
+            -f branch=main
