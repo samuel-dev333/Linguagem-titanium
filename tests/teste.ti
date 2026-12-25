@@ -1,1 +1,2 @@
-print("oi");
+# Primeiro programa Titanium: sintaxe sem ponto e vírgula.
+print("oi")

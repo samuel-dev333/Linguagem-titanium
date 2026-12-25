@@ -1,6 +1,6 @@
 # Titanium
 
-Titanium é uma linguagem de programação de sistemas em desenvolvimento. Seu compilador, `titc`, é implementado em C++ e usa LLVM para gerar LLVM IR.
+Titanium é uma linguagem de programação de sistemas em desenvolvimento. Seu compilador, `titc`, tem núcleo em C++ e usa LLVM para gerar código de máquina nativo por meio de LLVM IR.
 
 <!-- TITANIUM-DASHBOARD:START -->
 ## 📊 Dashboard do projeto
@@ -13,42 +13,65 @@ Titanium é uma linguagem de programação de sistemas em desenvolvimento. Seu c
 | Build | CMake + Ninja |
 | CI | [![Titanium CI](https://github.com/samuel-dev333/Linguagem-titanium/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/samuel-dev333/Linguagem-titanium/actions/workflows/ci.yml) |
 | Branch principal | main |
-| Último commit | [efe9b5e](https://github.com/samuel-dev333/Linguagem-titanium/commit/efe9b5e) — docs: update project dashboard (2026-12-25) |
-| Dashboard atualizado | 2026-12-25 18:44 UTC |
+| Último commit | Atualizado automaticamente pelo dashboard |
+| Dashboard atualizado | Atualizado automaticamente pelo workflow |
 
-[Execução que atualizou este painel](https://github.com/samuel-dev333/Linguagem-titanium/actions/runs/51831160106).
 <!-- TITANIUM-DASHBOARD:END -->
 
 ## Sintaxe inicial
 
-Programas Titanium são escritos diretamente no arquivo `.ti`. Não é necessário declarar `fn main()` nem usar chaves:
+A sintaxe da Titanium está evoluindo para um estilo legível inspirado em Python. Quebras de linha separam instruções e o ponto e vírgula é opcional:
+
+```ti
+print("oi")
+
+print("segunda linha")
+```
+
+Comentários começam com `#`:
+
+```ti
+# Isto é um comentário
+print("Olá, Titanium")
+```
+
+O formato antigo com ponto e vírgula continua aceito:
 
 ```ti
 print("oi");
 ```
 
-O ponto e vírgula é obrigatório.
-
 ## Estado da implementação
 
-- **Lexer:** transforma o código-fonte em tokens.
-- **Parser:** valida a sintaxe e constrói a AST.
-- **AST:** representa o programa.
-- **Codegen:** constrói módulos LLVM validados.
-- **TargetMachine:** emite arquivos objeto para a arquitetura nativa do computador.
-- **Linker:** invoca Clang ou um driver C compatível para produzir o executável.
-- **titc:** oferece os comandos `check`, `emit-ir`, `build` e `--version`.
+- **Lexer (C++):** reconhece strings, identificadores, parênteses, comentários e quebras de linha.
+- **Parser (C++):** reconhece a instrução `print`, com separação por newline ou ponto e vírgula.
+- **AST (C++):** representa o programa.
+- **Codegen (C++/LLVM):** constrói módulos LLVM.
+- **TargetMachine (C++/LLVM):** emite arquivos objeto para o target nativo da máquina hospedeira.
+- **Linker (C++):** invoca Clang ou um driver C compatível para produzir o executável.
+- **titc:** oferece `check`, `emit-ir`, `build` e `--version`.
 
-A implementação atual reconhece a instrução `print("texto");`. O LLVM IR gerado contém uma função nativa `main` que chama a função C `puts`. A função `main` não é exigida na sintaxe Titanium.
+O LLVM IR gerado contém uma função nativa `main` que chama a função C `puts`. A sintaxe Titanium não exige declarar `main`.
 
 ### Limites desta etapa
 
 - A geração de objetos e executáveis é para o **target nativo da máquina hospedeira**.
-- Targets cruzados (por exemplo, compilar para Android a partir do Linux) ainda não estão implementados.
+- Targets cruzados ainda não estão implementados.
 - O linker externo precisa estar disponível no `PATH` (Clang, `cc` ou `gcc`).
-- A sintaxe de variáveis, tipos e expressões ainda não está implementada; portanto, as regras de memória ainda não estão conectadas ao parser nem ao comando `check`.
-- O `MemoryChecker` já implementa e testa a base semântica de ownership, move, empréstimos `&T`/`&mut T` e escopos, mas ainda não analisa programas `.ti`.
-- Funções, módulos, bibliotecas compartilhadas e JIT ainda não fazem parte da linguagem implementada.
+- Variáveis, tipos, expressões, funções, controle de fluxo e blocos por indentação ainda não estão implementados.
+- O núcleo `MemoryChecker` implementa e testa regras básicas de ownership, move e empréstimos, mas ainda não analisa programas `.ti`.
+- A API de interoperabilidade multilíngue ainda não está implementada.
+
+## Arquitetura e tecnologias
+
+- **C++17 ou superior:** implementação principal do compilador.
+- **C:** ABI, runtime e interoperabilidade nativa planejada.
+- **CMake:** configuração e build.
+- **Shell:** automação de build, testes e empacotamento.
+- **Assembly:** componentes e testes específicos de arquitetura quando necessários.
+- **LLVM:** representação intermediária, otimização e geração de código nativo.
+
+A interoperabilidade com outras linguagens será construída por interfaces documentadas, começando por C ABI/FFI e bindings específicos. A compatibilidade depende da ABI, runtime e plataforma de cada linguagem; não é automática nem universal.
 
 ## Requisitos
 
@@ -67,7 +90,7 @@ O workflow principal executa em Ubuntu 26.04 e usa:
 - GitHub Actions `actions/checkout@v7`
 - Padrão da implementação: C++17
 
-O CI baixa o pacote oficial LLVM 23.1.8 da página de releases do projeto LLVM, valida a versão e os headers necessários, compila o compilador, executa os testes e verifica a criação e execução de um programa nativo.
+O CI baixa o pacote oficial LLVM 23.1.8, valida a versão e os headers necessários, compila o compilador, executa os testes e verifica a criação e execução de um programa nativo.
 
 ## Compilação local
 
@@ -92,12 +115,6 @@ Gerar LLVM IR:
 
 ```sh
 ./build/titc emit-ir tests/teste.ti -o build/teste.ll
-```
-
-O comando antigo continua disponível:
-
-```sh
-./build/titc tests/teste.ti -o build/teste.ll
 ```
 
 Gerar um executável nativo:
@@ -125,11 +142,12 @@ Mostrar a versão:
 
 ## Próximas etapas
 
-1. Completar o pipeline de compilação nativa e suporte a targets configuráveis.
-2. Integrar o `MemoryChecker` à AST, ao parser e ao comando `check` quando a sintaxe de variáveis e tipos for adicionada.
-3. Implementar sistema de tipos, inferência e análise semântica.
-4. Adicionar funções, controle de fluxo, estruturas e módulos.
-5. Expandir targets e interoperabilidade multiplataforma.
+1. Implementar indentação e blocos no estilo Python.
+2. Implementar variáveis, tipos, inferência e expressões.
+3. Integrar o `MemoryChecker` à AST, ao parser e ao comando `check`.
+4. Implementar funções, controle de fluxo, estruturas e módulos.
+5. Desenvolver a API C ABI/FFI e bindings para interoperabilidade.
+6. Expandir targets e validar builds nativos em diferentes arquiteturas.
 
 ## Licença
 

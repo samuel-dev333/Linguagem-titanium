@@ -13,7 +13,27 @@ Parser::Parser(const std::vector<Token>& tokens) : tokens_(tokens) {
 Program Parser::parseProgram() {
     Program program;
     while (!check(TokenType::EndOfFile)) {
+        while (match(TokenType::Newline)) {
+        }
+        if (check(TokenType::EndOfFile)) break;
+
         program.statements.push_back(parseStatement());
+
+        if (match(TokenType::Semicolon)) {
+            while (match(TokenType::Newline)) {
+            }
+            continue;
+        }
+
+        if (match(TokenType::Newline)) {
+            while (match(TokenType::Newline)) {
+            }
+            continue;
+        }
+
+        if (!check(TokenType::EndOfFile)) {
+            error(peek(), "Esperada uma quebra de linha ou ';' entre instruções");
+        }
     }
     return program;
 }
@@ -48,7 +68,6 @@ std::unique_ptr<Statement> Parser::parsePrint() {
     const Token& text = consume(TokenType::String, "Esperada uma string dentro de print");
     const std::string value = text.lexeme;
     consume(TokenType::RightParen, "Esperado ')' depois da string");
-    consume(TokenType::Semicolon, "Esperado ';' no final da instrução");
     return std::make_unique<PrintStatement>(value);
 }
 

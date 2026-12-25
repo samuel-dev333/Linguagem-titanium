@@ -44,15 +44,30 @@ void Lexer::addToken(TokenType type, std::string lexeme) {
 void Lexer::scanToken() {
     const char c = advance();
     switch (c) {
-        case '(': addToken(TokenType::LeftParen); return;
-        case ')': addToken(TokenType::RightParen); return;
-        case ';': addToken(TokenType::Semicolon); return;
+        case '(':
+            addToken(TokenType::LeftParen);
+            return;
+        case ')':
+            addToken(TokenType::RightParen);
+            return;
+        case ';':
+            addToken(TokenType::Semicolon);
+            return;
+        case '\n':
+            addToken(TokenType::Newline, "\\n");
+            return;
         case ' ':
         case '\r':
         case '\t':
-        case '\n': return;
-        case '"': scanString(); return;
-        default: break;
+            return;
+        case '#':
+            while (!isAtEnd() && peek() != '\n') advance();
+            return;
+        case '"':
+            scanString();
+            return;
+        default:
+            break;
     }
 
     if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_') {

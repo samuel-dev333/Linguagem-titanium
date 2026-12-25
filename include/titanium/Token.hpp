@@ -12,6 +12,7 @@ enum class TokenType {
     LeftParen,
     RightParen,
     Semicolon,
+    Newline,
     EndOfFile
 };
 
