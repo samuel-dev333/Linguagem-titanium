@@ -36,7 +36,7 @@ int main() {
         if (ir.find("@puts") == std::string::npos) return 3;
         if (ir.find("oi") == std::string::npos) return 4;
 
-        const auto multiple = parse("print(\"um\")\\nprint(\"dois\")\\n");
+        const auto multiple = parse("print(\"um\")\nprint(\"dois\")\n");
         if (multiple.statements.size() != 2) return 5;
         const std::string multipleIr =
             codegen.generate(multiple, "titanium.multiple");
@@ -46,7 +46,7 @@ int main() {
         const auto semicolon = parse("print(\"um\"); print(\"dois\");");
         if (semicolon.statements.size() != 2) return 8;
 
-        const auto comments = parse("# comentário\\nprint(\"comentário\") # fim\\n");
+        const auto comments = parse("# comentário\nprint(\"comentário\") # fim\n");
         if (comments.statements.size() != 1) return 9;
 
         const auto empty = parse("print(\"\")");

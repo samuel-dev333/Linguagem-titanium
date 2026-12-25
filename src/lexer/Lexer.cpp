@@ -54,7 +54,7 @@ void Lexer::scanToken() {
             addToken(TokenType::Semicolon);
             return;
         case '\n':
-            addToken(TokenType::Newline, "\\n");
+            addToken(TokenType::Newline);
             return;
         case ' ':
         case '\r':
