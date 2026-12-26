@@ -61,6 +61,18 @@ Exit:
 
 A precedência matemática é respeitada: multiplicação e divisão antes de adição e subtração; parênteses podem alterar a ordem. Nesta etapa, os cálculos suportam números inteiros de 64 bits e divisão inteira. Divisão por zero e resultados fora do limite são rejeitados.
 
+### Variáveis e constantes (i64)
+
+Declare variáveis com `let` e constantes com `const`. Nesta etapa, ambas exigem tipo explícito `i64` e inicialização:
+
+```ti
+let idade: i64 = 11;
+const limite: i64 = 100;
+print{idade+limite=};
+```
+
+Saída: `idade+limite=111`. O compilador rejeita nomes não declarados, declarações duplicadas e tipos ainda não suportados. A atribuição após a declaração ainda não está implementada.
+
 ### comment
 
 Comentários começam com `#`:
@@ -94,11 +106,11 @@ O LLVM IR gerado contém uma função nativa `main` que chama a função C `puts
 - A geração de objetos e executáveis é para o **target nativo da máquina hospedeira**.
 - Targets cruzados ainda não estão implementados.
 - O linker externo precisa estar disponível no `PATH` (Clang, `cc` ou `gcc`).
-- Variáveis, tipos, funções, controle de fluxo e blocos por indentação ainda não estão implementados.
+- Atribuição após declaração, tipos além de i64, funções, controle de fluxo e blocos por indentação ainda não estão implementados.
 - A AST ainda não representa operações matemáticas como instruções LLVM: as expressões atuais são calculadas durante o parsing e convertidas em texto. Portanto, o pipeline O3 já está ativo, mas ainda não pode otimizar operações aritméticas de programas Titanium.
 - LTO/ThinLTO não está habilitado; será integrado quando o linker e a configuração de targets oferecerem uma interface segura para isso.
 - SIMD/vectorization depende de loops e operações vetoriais representados no IR; a linguagem ainda não possui esses constructos.
-- Os cálculos atuais são inteiros de 64 bits; números decimais e variáveis em expressões ainda não estão implementados.
+- Os cálculos atuais usam inteiros de 64 bits; números decimais ainda não estão implementados.
 - O núcleo `MemoryChecker` implementa e testa regras básicas de ownership, move e empréstimos, mas ainda não analisa programas `.ti`.
 - A C ABI inicial expõe a versão do compilador e a validação sintática; FFI completa e bindings ainda não estão implementados.
 
@@ -190,11 +202,11 @@ Mostrar a versão:
 ## Próximas etapas
 
 1. Implementar indentação e blocos no estilo Python.
-2. Implementar variáveis, tipos e inferência.
+2. Implementar atribuição mutável, inferência de tipos e tipos nativos adicionais (f64, bool e string).
 3. Integrar o `MemoryChecker` à AST, ao parser e ao comando `check`.
 4. Implementar funções, controle de fluxo, estruturas e módulos.
 5. Desenvolver a API C ABI/FFI e bindings para interoperabilidade.
-6. Representar expressões tipadas diretamente na AST e gerar operações LLVM (`i64`, `double`, `i1`) em vez de pré-calcular tudo no parser.
+6. Expandir a AST tipada e a geração LLVM para f64, bool e string.
 7. Implementar variáveis locais em SSA, `alloca` no entry block e promoção `mem2reg`.
 8. Adicionar LTO/ThinLTO configurável e benchmarks comparativos com Clang `-O3`.
 9. Expandir targets e validar builds nativos em diferentes arquiteturas.
