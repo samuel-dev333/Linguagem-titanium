@@ -81,9 +81,9 @@ Olá!
 - **Codegen (C++/LLVM):** constrói módulos LLVM e incorpora o texto final das instruções de saída.
 - **Optimizer (C++/LLVM):** executa o pipeline padrão `default<O3>` do LLVM nos módulos usados para gerar executáveis nativos.
 - **Backend de máquina:** usa `CodeGenOptLevel::Aggressive` ao emitir objetos nativos.
-- **TargetMachine (C++/LLVM):** emite arquivos objeto para o target nativo da máquina hospedeira.
+- **TargetMachine (C++/LLVM):** emite arquivos objeto e Assembly para o target nativo da máquina hospedeira.
 - **Linker (C++):** invoca Clang ou um driver C compatível para produzir o executável.
-- **titc:** oferece `check`, `emit-ir`, `build` e `--version`.
+- **titc:** oferece `check`, `emit-ir`, `emit-asm`, `build` e `--version`.
 
 O LLVM IR gerado contém uma função nativa `main` que chama a função C `puts`. A sintaxe Titanium não exige declarar `main`. No comando `build`, o módulo passa pelo pipeline LLVM `default<O3>` antes da emissão do objeto; o backend também recebe nível de otimização agressivo.
 
@@ -153,6 +153,12 @@ Gerar LLVM IR:
 
 ```sh
 ./build/titc emit-ir tests/teste.ti -o build/teste.ll
+```
+
+Gerar Assembly nativo:
+
+```sh
+./build/titc emit-asm tests/teste.ti -o build/teste.s
 ```
 
 Gerar um executável nativo:

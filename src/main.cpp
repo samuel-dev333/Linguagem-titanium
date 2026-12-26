@@ -25,6 +25,7 @@ enum class Command {
     LegacyIR,
     Check,
     EmitIR,
+    EmitAssembly,
     Build
 };
 
@@ -34,6 +35,7 @@ void printUsage() {
         << "  titc <arquivo.ti> [-o arquivo.ll]\n"
         << "  titc check <arquivo.ti>\n"
         << "  titc emit-ir <arquivo.ti> [-o arquivo.ll]\n"
+        << "  titc emit-asm <arquivo.ti> [-o arquivo.s]\n"
         << "  titc build <arquivo.ti> [-o executavel>]\n"
         << "  titc --version\n";
 }
@@ -95,6 +97,24 @@ int writeIR(const titanium::Program& program,
     return 0;
 }
 
+int writeAssembly(const titanium::Program& program,
+                  const std::string& moduleName,
+                  const std::filesystem::path& outputPath) {
+    if (!prepareOutputDirectory(outputPath)) return 2;
+    try {
+        llvm::LLVMContext context;
+        titanium::Codegen codegen;
+        auto module = codegen.generateModule(program, moduleName, context);
+        titanium::Optimizer::optimizeForSpeed(*module);
+        titanium::TargetMachine::emitAssembly(*module, outputPath.string());
+        std::cout << "Assembly gerado: " << outputPath.string() << '\\n';
+        return 0;
+    } catch (const std::exception& exception) {
+        std::cerr << exception.what() << '\\n';
+        return 1;
+    }
+}
+
 int buildNative(const titanium::Program& program,
                 const std::string& moduleName,
                 const std::filesystem::path& outputPath) {
@@ -153,9 +173,11 @@ int main(int argc, char* argv[]) {
     const std::string firstArgument = argv[1];
     if (firstArgument == "check" ||
         firstArgument == "emit-ir" ||
+        firstArgument == "emit-asm" ||
         firstArgument == "build") {
         if (firstArgument == "check") command = Command::Check;
         if (firstArgument == "emit-ir") command = Command::EmitIR;
+        if (firstArgument == "emit-asm") command = Command::EmitAssembly;
         if (firstArgument == "build") command = Command::Build;
         inputIndex = 2;
     }
@@ -206,10 +228,19 @@ int main(int argc, char* argv[]) {
         }
 
         std::filesystem::path outputPath = inputPath;
+        if (command == Command::EmitAssembly) {
+            outputPath.replace_extension(".s");
+            if (outputIndex >= 0) outputPath = argv[outputIndex];
+            if (outputPath.extension() != ".s") {
+                std::cerr << "Erro: a saída Assembly deve usar a extensão .s\\n";
+                return 2;
+            }
+            return writeAssembly(program, inputPath.stem().string(), outputPath);
+        }
         outputPath.replace_extension(".ll");
         if (outputIndex >= 0) outputPath = argv[outputIndex];
         if (outputPath.extension() != ".ll") {
-            std::cerr << "Erro: a saída LLVM IR deve usar a extensão .ll\n";
+            std::cerr << "Erro: a saída LLVM IR deve usar a extensão .ll\\n";
             return 2;
         }
         return writeIR(program, inputPath.stem().string(), outputPath);

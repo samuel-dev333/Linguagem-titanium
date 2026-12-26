@@ -78,6 +78,9 @@ jobs:
           test -s build/teste.ll
           grep -q 'define.*@main' build/teste.ll
           grep -q '@puts' build/teste.ll
+          ./build/titc emit-asm tests/teste.ti -o build/teste.s
+          test -s build/teste.s
+          grep -q 'main:' build/teste.s
 
       - name: Build and execute native smoke test
         run: |
