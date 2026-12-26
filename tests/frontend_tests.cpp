@@ -113,6 +113,19 @@ int main() {
         if (!rejects("print{8+};")) return fail(22);
         if (!rejects("print;")) return fail(23);
         if (!rejects("print(\"texto sem fim);")) return fail(24);
+        const auto variables = parse(
+            "let idade: i64 = 11;\\nconst limite: i64 = 100;\\nprint{idade+limite=};");
+        const std::string variablesIr = codegen.generate(variables, "titanium.variables");
+        if (variables.statements.size() != 3) return fail(31);
+        if (variablesIr.find("store i64 11") == std::string::npos) return fail(32);
+        if (variablesIr.find("store i64 100") == std::string::npos) return fail(33);
+        if (variablesIr.find("load i64") == std::string::npos) return fail(34);
+        if (variablesIr.find("add i64") == std::string::npos) return fail(35);
+        if (!rejects("print{desconhecida=};")) return fail(36);
+        if (!rejects("let x: i64 = 1; let x: i64 = 2;")) return fail(37);
+        if (!rejects("let x: f64 = 1;")) return fail(38);
+        if (!rejects("let x: i64 = y;")) return fail(39);
+
     } catch (const std::exception&) {
         return fail(25);
     }
