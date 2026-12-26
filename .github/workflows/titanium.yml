@@ -1,4 +1,4 @@
-name: Titanium
+name: Titanium CI
 
 on:
   push:
