@@ -13,12 +13,12 @@ Titanium é uma linguagem de programação de sistemas em desenvolvimento. Seu c
 | Build | CMake + Ninja |
 | CI | [![Titanium CI](https://github.com/samuel-dev333/Linguagem-titanium/actions/workflows/titanium.yml/badge.svg?branch=main)](https://github.com/samuel-dev333/Linguagem-titanium/actions/workflows/titanium.yml) |
 | Default branch | main |
-| Latest commit | [3d7f1e8](https://github.com/samuel-dev333/Linguagem-titanium/commit/3d7f1e8) — ci: serialize and retry README dashboard updates (2026-12-26) |
+| Latest commit | [9ac8868](https://github.com/samuel-dev333/Linguagem-titanium/commit/9ac8868) — test(memory): cover explicit end of shadowed owner borrow (2026-12-26) |
 | Dashboard date (Santana do Mundaú) | 2026-12-26 |
-| Santana do Mundaú time (24-hour) | 18:40:52 (BRT) |
-| Santana do Mundaú time (12-hour) | 06:40:52 PM (BRT) |
+| Santana do Mundaú time (24-hour) | 18:41:33 (BRT) |
+| Santana do Mundaú time (12-hour) | 06:41:33 PM (BRT) |
 
-[Workflow run that updated this dashboard](https://github.com/samuel-dev333/Linguagem-titanium/actions/runs/52012479811).
+[Workflow run that updated this dashboard](https://github.com/samuel-dev333/Linguagem-titanium/actions/runs/52012526564).
 <!-- TITANIUM-DASHBOARD:END -->
 
 ## Sintaxe inicial
