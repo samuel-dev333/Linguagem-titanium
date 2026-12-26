@@ -29,21 +29,45 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Cache LLVM 23.1.8 archive
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: ~/.cache/titanium/llvm-23.1.8
+          key: ${{ runner.os }}-${{ runner.arch }}-llvm-23.1.8
+
+      - name: Cache CMake and Ninja build outputs
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: build
+          key: ${{ runner.os }}-${{ runner.arch }}-cmake-ninja-llvm-23.1.8-${{ hashFiles('CMakeLists.txt', 'src/**', 'include/**', 'tests/**') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-cmake-ninja-llvm-23.1.8-
+
       - name: Install build utilities
         run: |
           sudo apt-get update
           sudo apt-get install --yes cmake ninja-build zstd curl
 
       - name: Install official stable LLVM 23.1.8
+        shell: bash
         run: |
+          set -euo pipefail
           LLVM_VERSION=23.1.8
-          LLVM_ARCHIVE="$RUNNER_TEMP/LLVM-$LLVM_VERSION-Linux-X64.tar.zst"
-          curl --fail --location --retry 3 \
-            "https://github.com/llvm/llvm-project/releases/download/llvmorg-$LLVM_VERSION/LLVM-$LLVM_VERSION-Linux-X64.tar.zst" \
-            --output "$LLVM_ARCHIVE"
-          sudo mkdir -p "/opt/llvm-$LLVM_VERSION"
-          sudo tar --use-compress-program="zstd --long=31 -d" -xf "$LLVM_ARCHIVE" \
-            --strip-components=1 -C "/opt/llvm-$LLVM_VERSION"
+          LLVM_CACHE_DIR="$HOME/.cache/titanium/llvm-$LLVM_VERSION"
+          LLVM_ARCHIVE="$LLVM_CACHE_DIR/LLVM-$LLVM_VERSION-Linux-X64.tar.zst"
+          mkdir -p "$LLVM_CACHE_DIR"
+          if [[ ! -s "$LLVM_ARCHIVE" ]]; then
+            curl --fail --location --retry 3 \
+              "https://github.com/llvm/llvm-project/releases/download/llvmorg-$LLVM_VERSION/LLVM-$LLVM_VERSION-Linux-X64.tar.zst" \
+              --output "$LLVM_ARCHIVE"
+          else
+            echo "LLVM archive restored from cache."
+          fi
+          if [[ ! -f "/opt/llvm-$LLVM_VERSION/bin/llvm-config" ]]; then
+            sudo mkdir -p "/opt/llvm-$LLVM_VERSION"
+            sudo tar --use-compress-program="zstd --long=31 -d" -xf "$LLVM_ARCHIVE" \
+              --strip-components=1 -C "/opt/llvm-$LLVM_VERSION"
+          fi
           echo "/opt/llvm-$LLVM_VERSION/bin" >> "$GITHUB_PATH"
           echo "LLVM_DIR=/opt/llvm-$LLVM_VERSION/lib/cmake/llvm" >> "$GITHUB_ENV"
 
@@ -344,6 +368,20 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Cache LLVM 23.1.8 archive
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: ~/.cache/titanium/llvm-23.1.8
+          key: ${{ runner.os }}-${{ runner.arch }}-llvm-23.1.8
+
+      - name: Cache CodeQL CMake and Ninja build outputs
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: build-codeql
+          key: ${{ runner.os }}-${{ runner.arch }}-codeql-cmake-ninja-llvm-23.1.8-${{ hashFiles('CMakeLists.txt', 'src/**', 'include/**', 'tests/**') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-codeql-cmake-ninja-llvm-23.1.8-
+
       - name: Install build utilities
         run: |
           sudo apt-get update
@@ -354,13 +392,21 @@ jobs:
         run: |
           set -euo pipefail
           LLVM_VERSION=23.1.8
-          ARCHIVE="$RUNNER_TEMP/LLVM-$LLVM_VERSION-Linux-X64.tar.zst"
-          curl --fail --location --retry 3 \
-            "https://github.com/llvm/llvm-project/releases/download/llvmorg-$LLVM_VERSION/LLVM-$LLVM_VERSION-Linux-X64.tar.zst" \
-            --output "$ARCHIVE"
-          sudo mkdir -p "/opt/llvm-$LLVM_VERSION"
-          sudo tar --use-compress-program="zstd --long=31 -d" -xf "$ARCHIVE" \
-            --strip-components=1 -C "/opt/llvm-$LLVM_VERSION"
+          LLVM_CACHE_DIR="$HOME/.cache/titanium/llvm-$LLVM_VERSION"
+          ARCHIVE="$LLVM_CACHE_DIR/LLVM-$LLVM_VERSION-Linux-X64.tar.zst"
+          mkdir -p "$LLVM_CACHE_DIR"
+          if [[ ! -s "$ARCHIVE" ]]; then
+            curl --fail --location --retry 3 \
+              "https://github.com/llvm/llvm-project/releases/download/llvmorg-$LLVM_VERSION/LLVM-$LLVM_VERSION-Linux-X64.tar.zst" \
+              --output "$ARCHIVE"
+          else
+            echo "LLVM archive restored from cache."
+          fi
+          if [[ ! -f "/opt/llvm-$LLVM_VERSION/bin/llvm-config" ]]; then
+            sudo mkdir -p "/opt/llvm-$LLVM_VERSION"
+            sudo tar --use-compress-program="zstd --long=31 -d" -xf "$ARCHIVE" \
+              --strip-components=1 -C "/opt/llvm-$LLVM_VERSION"
+          fi
           echo "/opt/llvm-$LLVM_VERSION/bin" >> "$GITHUB_PATH"
           echo "LLVM_DIR=/opt/llvm-$LLVM_VERSION/lib/cmake/llvm" >> "$GITHUB_ENV"
 
@@ -374,11 +420,11 @@ jobs:
         run: |
           set -euo pipefail
           CC="$(command -v clang)" CXX="$(command -v clang++)" \
-            cmake -S . -B build -G Ninja \
+            cmake -S . -B build-codeql -G Ninja \
               -DCMAKE_BUILD_TYPE=Release \
               -DBUILD_TESTING=ON \
               -DLLVM_DIR="$LLVM_DIR"
-          cmake --build build --parallel 2
+          cmake --build build-codeql --parallel 2
 
       - name: Analyze with CodeQL
         uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
