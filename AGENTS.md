@@ -1,20 +1,21 @@
-# Repository instructions for ChatGPT Codex
+# Instruções do repositório para ChatGPT Códice
 
-## Branch policy
-- The only working and target branch for this repository is `main`.
-- Do not create, rename, or switch to another branch.
-- Make authorized repository changes directly on `main`.
-- Do not open a pull request that requires a separate head branch. If the connected Codex workflow cannot write directly to `main`, stop and explain the limitation instead of creating another branch.
-- Never force-push, rewrite published history, or weaken branch protection.
+## Política de branches
+- A única branch de trabalho e destino deste repositório é `main`.
+- Não crie, renomeie nem alterne para outra branch.
+- Faça as alterações autorizadas diretamente na `main`.
+- Não abra Pull Requests que exijam uma branch de origem separada. Se o fluxo do Códice conectado não puder gravar diretamente na `main`, pare e explique a limitação em vez de criar outra branch.
+- Nunca faça force-push, reescreva o histórico publicado ou enfraqueça a proteção da branch.
 
-## Codex attribution
-- For every commit authored with ChatGPT Codex assistance, include this exact trailer as the final line of the commit message:
-  `Co-authored-by: ChatGPT Codex <codex@openai.com>`
-- Keep the authenticated GitHub account as the actual committer. Do not impersonate a separate GitHub user or claim that Codex has repository permissions it does not have.
-- Do not rewrite existing commits solely to add attribution.
+## Identificação e atribuição do Códice
+- Nome de exibição em português: `ChatGPT Códice`.
+- Use a identidade de autoria/coautoria fornecida oficialmente pela integração do Codex, quando disponível.
+- Não invente endereços de e-mail, não simule uma conta GitHub independente e não afirme que o Códice tem permissões que não possui.
+- Mantenha a conta GitHub autenticada como autora efetiva do commit quando a integração assim operar.
+- Não reescreva commits existentes apenas para adicionar atribuição.
 
-## Change quality
-- Inspect the existing implementation and project conventions before editing.
-- Make complete, coherent changes; do not leave placeholder or half-implemented features.
-- Run the relevant tests, builds, and static checks available in the repository.
-- Report exactly what changed, which checks ran, and any failures or limitations. Never claim a test passed unless it was actually run.
+## Qualidade das alterações
+- Inspecione a implementação existente e as convenções do projeto antes de editar.
+- Faça alterações completas e coerentes; não deixe recursos provisórios ou parcialmente implementados.
+- Execute os testes, builds e verificações estáticas relevantes disponíveis no repositório.
+- Informe exatamente o que mudou, quais verificações foram executadas e quaisquer falhas ou limitações. Nunca declare um teste aprovado sem tê-lo executado.
