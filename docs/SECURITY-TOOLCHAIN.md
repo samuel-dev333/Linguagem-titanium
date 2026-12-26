@@ -15,6 +15,7 @@ The unified GitHub Actions workflow runs the security checks against the Titaniu
 | Dependency Review | 5.0.1 | Newly introduced high or critical dependency vulnerabilities block the review. |
 | OpenSSF Scorecard Action | 2.6.0 / engine 5.7.0 | Repository supply-chain posture, with scoped OIDC and code-scanning permissions. |
 | Dependabot | GitHub Actions ecosystem | Opens weekly update pull requests; it does not auto-merge changes. |
+| CMake / Ninja | 4.5.2 / 1.13.2 | Official stable CMake archive verified by SHA-256; Ninja version checked on the runner. |
 | GitHub checkout | 7.0.1 | Retrieves source with persisted credentials disabled. |
 | GitHub cache | 6.1.0 | Caches LLVM and CMake/Ninja build outputs. |
 | GitHub upload-artifact | 7.0.2 | Uploads SARIF and SBOM artifacts. |
