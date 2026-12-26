@@ -76,5 +76,16 @@ int main() {
     shadowChecker.moveVariable("item");
     shadowChecker.leaveScope();
 
+    MemoryChecker explicitEndChecker;
+    explicitEndChecker.enterScope();
+    explicitEndChecker.declareVariable("item", true, false);
+    explicitEndChecker.enterScope();
+    explicitEndChecker.borrowVariable("item", "outer_item_ref", BorrowKind::Immutable);
+    explicitEndChecker.declareVariable("item", true, false);
+    explicitEndChecker.endBorrow("outer_item_ref");
+    explicitEndChecker.leaveScope();
+    explicitEndChecker.moveVariable("item");
+    explicitEndChecker.leaveScope();
+
     return 0;
 }
