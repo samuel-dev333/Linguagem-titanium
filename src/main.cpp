@@ -107,10 +107,10 @@ int writeAssembly(const titanium::Program& program,
         auto module = codegen.generateModule(program, moduleName, context);
         titanium::Optimizer::optimizeForSpeed(*module);
         titanium::TargetMachine::emitAssembly(*module, outputPath.string());
-        std::cout << "Assembly gerado: " << outputPath.string() << '\\n';
+        std::cout << "Assembly gerado: " << outputPath.string() << '\n';
         return 0;
     } catch (const std::exception& exception) {
-        std::cerr << exception.what() << '\\n';
+        std::cerr << exception.what() << '\n';
         return 1;
     }
 }
@@ -232,7 +232,7 @@ int main(int argc, char* argv[]) {
             outputPath.replace_extension(".s");
             if (outputIndex >= 0) outputPath = argv[outputIndex];
             if (outputPath.extension() != ".s") {
-                std::cerr << "Erro: a saída Assembly deve usar a extensão .s\\n";
+                std::cerr << "Erro: a saída Assembly deve usar a extensão .s\n";
                 return 2;
             }
             return writeAssembly(program, inputPath.stem().string(), outputPath);
@@ -240,7 +240,7 @@ int main(int argc, char* argv[]) {
         outputPath.replace_extension(".ll");
         if (outputIndex >= 0) outputPath = argv[outputIndex];
         if (outputPath.extension() != ".ll") {
-            std::cerr << "Erro: a saída LLVM IR deve usar a extensão .ll\\n";
+            std::cerr << "Erro: a saída LLVM IR deve usar a extensão .ll\n";
             return 2;
         }
         return writeIR(program, inputPath.stem().string(), outputPath);
