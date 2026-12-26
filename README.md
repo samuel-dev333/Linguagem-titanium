@@ -67,7 +67,11 @@ Comentários começam com `#`:
 # Comentário
 print("Olá!");
 ```
+Exit 
 
+```ti
+Olá!
+```
 ## implementation status 
 
 - **Lexer (C++):** reconhece strings, identificadores, números inteiros, operadores aritméticos, delimitadores, comentários e quebras de linha.
