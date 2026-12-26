@@ -219,8 +219,8 @@ jobs:
               | Default branch | main |
               | Latest commit | [{commit}](https://github.com/{repository}/commit/{commit}) — {commit_subject} ({commit_date}) |
               | Dashboard date (Brasília) | {dashboard_date} |
-              | Horário de Brasília (24 horas) | {dashboard_time_24h} |
-              | Horário de Brasília (12 horas) | {dashboard_time_12h} |
+              | Horário de Brasília (24 horas) | `{dashboard_time_24h}` |
+              | Horário de Brasília (12 horas) | `{dashboard_time_12h}` |
 
               [Workflow run that updated this dashboard]({run_url}).
           """).strip()
