@@ -1,6 +1,10 @@
 #include "titanium/Codegen.hpp"
 #include "titanium/Lexer.hpp"
 #include "titanium/Parser.hpp"
+#include "titanium/Optimizer.hpp"
+
+#include <llvm/IR/LLVMContext.h>
+#include <llvm/IR/Module.h>
 
 #include <exception>
 #include <iostream>
@@ -37,6 +41,16 @@ int main() {
         if (literal.statements.size() != 1) return fail(1);
 
         titanium::Codegen codegen;
+
+        // Exercise the same O3 pipeline used by native executable builds.
+        {
+            llvm::LLVMContext context;
+            auto optimizedModule =
+                codegen.generateModule(literal, "titanium.optimized");
+            titanium::Optimizer::optimizeForSpeed(*optimizedModule);
+            if (optimizedModule->getFunction("main") == nullptr) return fail(27);
+            if (optimizedModule->getFunction("puts") == nullptr) return fail(28);
+        }
         const std::string literalIr = codegen.generate(literal, "titanium.literal");
         if (literalIr.find("@puts") == std::string::npos) return fail(2);
         if (literalIr.find("oi") == std::string::npos) return fail(3);
