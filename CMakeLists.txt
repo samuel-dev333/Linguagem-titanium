@@ -16,6 +16,13 @@ add_definitions(${LLVM_DEFINITIONS})
 llvm_map_components_to_libnames(TITANIUM_LLVM_LIBS
     Core
     Support
+    Analysis
+    TransformUtils
+    ScalarOpts
+    InstCombine
+    IPO
+    Vectorize
+    Passes
     native
 )
 
@@ -24,6 +31,7 @@ add_library(titanium_frontend
     src/parser/Parser.cpp
     src/codegen/Codegen.cpp
     src/codegen/TargetMachine.cpp
+    src/codegen/Optimizer.cpp
     src/linker/Linker.cpp
     src/semantic/MemoryChecker.cpp
 )
