@@ -1,24 +1,31 @@
 # Titanium security toolchain
 
-The unified GitHub Actions workflow adapts the checks used by the System Monitor repository to
-the Titanium compiler's actual source tree and build system.
+The unified GitHub Actions workflow runs the security checks against the Titanium source tree and its actual CMake/LLVM build.
 
-| Control | Scope | Policy |
-|---|---|---|
-| Semgrep | C++ source | Security-audit and OWASP Top 10 rules; error-level findings fail the scan. |
-| TruffleHog | Git history and changes | Verified exposed credentials block the job. |
-| OSV-Scanner | Dependency manifests and lockfiles | Recursive vulnerability scan; scanner errors and actionable findings are visible in CI. |
-| zizmor | GitHub Actions workflows | High-severity workflow findings block the scan. |
-| Super-Linter | GitHub Actions and YAML files | Validates workflow and YAML syntax. |
-| Syft | Source dependency inventory | Publishes a CycloneDX JSON SBOM artifact. |
-| Grype | Source SBOM | High and critical vulnerabilities fail the scan; SARIF is uploaded when available. |
-| CodeQL | C++ compiler | Manual build-mode analysis using the project's LLVM/CMake build. |
-| Dependency Review | Pull-request dependency changes | Newly introduced high or critical vulnerabilities block the review. |
-| OpenSSF Scorecard | Repository supply-chain posture | Runs as an isolated job in the unified workflow, with only the OIDC and code-scanning permissions it needs. |
-| Dependabot | GitHub Actions dependencies | Opens weekly update pull requests; it does not auto-merge changes. |
+| Control | Pinned version | Scope and policy |
+|---|---:|---|
+| Semgrep | 1.190.0 | C++ security-audit and OWASP Top 10 rules; error-level findings fail the scan. |
+| TruffleHog | 3.101.0 | Git history and changes; verified exposed credentials block the job. |
+| OSV-Scanner | Action 2.8.1 / scanner 2.8.1 | Recursive vulnerability scan; scanner errors and actionable findings are visible in CI. |
+| zizmor | Action 0.9.2 / CLI 1.33.1 | GitHub Actions workflow security audit; high-severity findings block the scan. |
+| Super-Linter | 9.0.0 | Validates GitHub Actions and YAML files. |
+| Syft | 1.58.0 | Generates the CycloneDX JSON source SBOM artifact. |
+| Grype | Action 7.4.3 / scanner 0.122.1 | Scans the source SBOM; high and critical vulnerabilities fail the job. |
+| CodeQL Action | 4.39.7 | C++ analysis with a manually configured CMake/Ninja build. |
+| Dependency Review | 5.0.1 | Newly introduced high or critical dependency vulnerabilities block the review. |
+| OpenSSF Scorecard Action | 2.6.0 / engine 5.7.0 | Repository supply-chain posture, with scoped OIDC and code-scanning permissions. |
+| Dependabot | GitHub Actions ecosystem | Opens weekly update pull requests; it does not auto-merge changes. |
+| GitHub checkout | 7.0.1 | Retrieves source with persisted credentials disabled. |
+| GitHub cache | 6.1.0 | Caches LLVM and CMake/Ninja build outputs. |
+| GitHub upload-artifact | 7.0.2 | Uploads SARIF and SBOM artifacts. |
 
 Third-party GitHub Actions are pinned to full commit SHAs. Jobs use least-privilege
 permissions, and checkout disables persisted credentials.
+
+The CodeQL `build-mode: manual` setting is intentional: the workflow configures and
+builds Titanium with its actual LLVM toolchain. CodeQL may report that an overlay
+database is unavailable for this mode; it then creates a normal full database. This
+is informational and does not mean the C++ analysis failed.
 
 Prowler is intentionally not included: this repository currently has no supported
 infrastructure-as-code deployment to audit. Codecov is also omitted until the
