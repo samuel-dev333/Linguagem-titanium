@@ -114,7 +114,7 @@ int main() {
         if (!rejects("print;")) return fail(23);
         if (!rejects("print(\"texto sem fim);")) return fail(24);
         const auto variables = parse(
-            "let idade: i64 = 11;\\nconst limite: i64 = 100;\\nprint{idade+limite=};");
+            "let idade: i64 = 11;\nconst limite: i64 = 100;\nprint{idade+limite=};");
         const std::string variablesIr = codegen.generate(variables, "titanium.variables");
         if (variables.statements.size() != 3) return fail(31);
         if (variablesIr.find("store i64 11") == std::string::npos) return fail(32);
@@ -126,7 +126,8 @@ int main() {
         if (!rejects("let x: f64 = 1;")) return fail(38);
         if (!rejects("let x: i64 = y;")) return fail(39);
 
-    } catch (const std::exception&) {
+    } catch (const std::exception& exception) {
+        std::cerr << "frontend_tests: exceção inesperada: " << exception.what() << '\n';
         return fail(25);
     }
 
