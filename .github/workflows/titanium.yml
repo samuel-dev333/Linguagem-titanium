@@ -143,6 +143,9 @@ jobs:
       (github.event_name == 'schedule' && github.event.schedule == '*/5 * * * *') ||
       github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-26.04
+    concurrency:
+      group: titanium-readme-dashboard
+      cancel-in-progress: false
     timeout-minutes: 5
     permissions:
       contents: write
@@ -230,18 +233,53 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if git diff --quiet -- README.md; then
-            echo "README.md já está atualizado."
-            exit 0
-          fi
+          for attempt in 1 2 3 4 5; do
+            RESPONSE="$(gh api "repos/$GITHUB_REPOSITORY/contents/README.md")"
+            CURRENT_SHA="$(jq -r '.sha' <<< "$RESPONSE")"
+            printf '%s' "$RESPONSE" | jq -r '.content' | tr -d '\n' | base64 --decode > "$RUNNER_TEMP/README.remote.md"
 
-          CONTENT="$(base64 -w0 README.md)"
-          CURRENT_SHA="$(gh api "repos/$GITHUB_REPOSITORY/contents/README.md" --jq .sha)"
-          gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/README.md" \
-            -f message="docs: update project dashboard" \
-            -f content="$CONTENT" \
-            -f sha="$CURRENT_SHA" \
-            -f branch=main
+            python3 - <<'PY'
+            import os
+            import pathlib
+            import sys
+
+            start = "<!-- TITANIUM-DASHBOARD:START -->"
+            end = "<!-- TITANIUM-DASHBOARD:END -->"
+            generated = pathlib.Path("README.md").read_text(encoding="utf-8")
+            remote_path = pathlib.Path(os.environ["RUNNER_TEMP"]) / "README.remote.md"
+            remote = remote_path.read_text(encoding="utf-8")
+
+            if generated.count(start) != 1 or generated.count(end) != 1:
+                print("Generated README dashboard markers are invalid.", file=sys.stderr)
+                sys.exit(1)
+            if remote.count(start) != 1 or remote.count(end) != 1:
+                print("Current remote README dashboard markers are invalid.", file=sys.stderr)
+                sys.exit(1)
+
+            _, generated_remainder = generated.split(start, 1)
+            dashboard_block, _ = generated_remainder.split(end, 1)
+            remote_before, remote_remainder = remote.split(start, 1)
+            _, remote_after = remote_remainder.split(end, 1)
+            updated = remote_before + start + dashboard_block + end + remote_after
+            remote_path.write_text(updated, encoding="utf-8")
+            PY
+
+            CONTENT="$(base64 -w0 "$RUNNER_TEMP/README.remote.md")"
+            if gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/README.md" \
+              -f message="docs: update project dashboard" \
+              -f content="$CONTENT" \
+              -f sha="$CURRENT_SHA" \
+              -f branch=main; then
+              echo "README dashboard atualizado."
+              exit 0
+            fi
+
+            echo "README mudou durante a atualização; nova tentativa $attempt/5."
+            sleep "$attempt"
+          done
+
+          echo "::error::Não foi possível atualizar o dashboard após cinco tentativas."
+          exit 1
 
   scorecard:
     name: OpenSSF Scorecard
