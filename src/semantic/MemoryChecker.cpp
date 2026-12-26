@@ -16,28 +16,31 @@ void MemoryChecker::leaveScope() {
 
     const std::size_t leaving = scopes_.size() - 1;
     for (auto it = references_.begin(); it != references_.end();) {
-        if (it->second.scope == leaving) {
-            auto variable = scopes_[it->second.scope].find(it->second.variable);
-            if (variable != scopes_[it->second.scope].end()) {
-                // The owner may live in an outer scope.
-                Variable& owner = requireVariable(it->second.variable);
-                if (it->second.kind == BorrowKind::Mutable) {
-                    owner.mutableBorrow = false;
-                } else if (owner.immutableBorrows > 0) {
-                    --owner.immutableBorrows;
-                }
-            } else {
-                Variable& owner = requireVariable(it->second.variable);
-                if (it->second.kind == BorrowKind::Mutable) {
-                    owner.mutableBorrow = false;
-                } else if (owner.immutableBorrows > 0) {
-                    --owner.immutableBorrows;
-                }
-            }
-            it = references_.erase(it);
-        } else {
+        if (it->second.scope != leaving) {
             ++it;
+            continue;
         }
+
+        const Reference& reference = it->second;
+        if (reference.ownerScope >= scopes_.size()) {
+            fail("escopo proprietário inválido para a referência '" +
+                 it->first + "'");
+        }
+
+        auto ownerIt = scopes_[reference.ownerScope].find(reference.variable);
+        if (ownerIt == scopes_[reference.ownerScope].end()) {
+            fail("variável proprietária '" + reference.variable +
+                 "' não existe mais");
+        }
+
+        Variable& owner = ownerIt->second;
+        if (reference.kind == BorrowKind::Mutable) {
+            owner.mutableBorrow = false;
+        } else if (owner.immutableBorrows > 0) {
+            --owner.immutableBorrows;
+        }
+
+        it = references_.erase(it);
     }
 
     scopes_.pop_back();
@@ -135,7 +138,8 @@ void MemoryChecker::borrowVariable(const std::string& variableName,
     }
 
     references_.emplace(referenceName,
-                        Reference{variableName, kind, scopes_.size() - 1});
+                        Reference{variableName, kind, scopes_.size() - 1,
+                                  variable.scope});
 }
 
 void MemoryChecker::useReference(const std::string& reference) const {
@@ -150,8 +154,17 @@ void MemoryChecker::endBorrow(const std::string& reference) {
         fail("referência '" + reference + "' inexistente ou já encerrada");
     }
 
-    Variable& owner = requireVariable(found->second.variable);
-    if (found->second.kind == BorrowKind::Mutable) {
+    const Reference& reference = found->second;
+    if (reference.ownerScope >= scopes_.size()) {
+        fail("escopo proprietário inválido para a referência '" + found->first + "'");
+    }
+    auto ownerIt = scopes_[reference.ownerScope].find(reference.variable);
+    if (ownerIt == scopes_[reference.ownerScope].end()) {
+        fail("variável proprietária '" + reference.variable + "' não existe mais");
+    }
+
+    Variable& owner = ownerIt->second;
+    if (reference.kind == BorrowKind::Mutable) {
         owner.mutableBorrow = false;
     } else if (owner.immutableBorrows > 0) {
         --owner.immutableBorrows;
