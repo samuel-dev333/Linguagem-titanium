@@ -17,7 +17,7 @@ permissions: {}
 jobs:
   build-and-test:
     name: Build and test
-    if: (github.event_name == 'push' && github.event.head_commit.message != 'docs: update project dashboard') || github.event_name == 'pull_request'
+    if: >-\n      (github.event_name == 'push' && github.event.head_commit.message != 'docs: update project dashboard') ||\n      github.event_name == 'pull_request'
     runs-on: ubuntu-26.04
     permissions:
       contents: read
