@@ -15,7 +15,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: titanium-${{ github.ref }}-${{ github.event_name }}-${{ github.event.schedule || (github.event.head_commit.message == 'docs: update project dashboard') }}
+  group: "titanium-${{ github.ref }}-${{ github.event_name }}-${{ github.event.schedule || (github.event.head_commit.message == 'docs: update project dashboard') }}"
   cancel-in-progress: true
 
 jobs:
