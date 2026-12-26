@@ -30,13 +30,13 @@ jobs:
           persist-credentials: false
 
       - name: Cache LLVM 23.1.8 archive
-        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/titanium/llvm-23.1.8
           key: ${{ runner.os }}-${{ runner.arch }}-llvm-23.1.8
 
       - name: Cache CMake and Ninja build outputs
-        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: build
           key: ${{ runner.os }}-${{ runner.arch }}-cmake-ninja-llvm-23.1.8-${{ hashFiles('CMakeLists.txt', 'src/**', 'include/**', 'tests/**') }}
@@ -294,14 +294,14 @@ jobs:
           sarif_file: semgrep.sarif
 
       - name: TruffleHog verified-secret scan
-        uses: trufflesecurity/trufflehog@1b6c76a75e7c73c7b84fab503cc15fe4d3b1a821 # v3.100.2
+        uses: trufflesecurity/trufflehog@3dc82c45120c916f3c5bbc5d56f4a75bbb70cb47 # v3.101.0
         with:
-          version: 3.100.2
+          version: 3.101.0
           extra_args: --results=verified
 
       - name: OSV dependency vulnerability scan
         if: always()
-        uses: google/osv-scanner-action/osv-scanner-action@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
+        uses: google/osv-scanner-action/osv-scanner-action@b063649de1d90608953d3544d68935524358a428 # v2.8.1
         with:
           scan-args: |
             --recursive
@@ -337,12 +337,13 @@ jobs:
           path: .
           format: cyclonedx-json
           output-file: titanium-source-sbom.cdx.json
+          syft-version: v1.58.0
           artifact-name: titanium-source-sbom
           upload-artifact: true
           upload-release-assets: false
 
       - name: Scan source SBOM for high and critical vulnerabilities
-        uses: anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439 # v7.4.2
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
         with:
           sbom: titanium-source-sbom.cdx.json
           fail-build: true
@@ -375,13 +376,13 @@ jobs:
           persist-credentials: false
 
       - name: Cache LLVM 23.1.8 archive
-        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/titanium/llvm-23.1.8
           key: ${{ runner.os }}-${{ runner.arch }}-llvm-23.1.8
 
       - name: Cache CodeQL CMake and Ninja build outputs
-        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: build-codeql
           key: ${{ runner.os }}-${{ runner.arch }}-codeql-cmake-ninja-llvm-23.1.8-${{ hashFiles('CMakeLists.txt', 'src/**', 'include/**', 'tests/**') }}
