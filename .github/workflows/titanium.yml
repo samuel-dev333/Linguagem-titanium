@@ -272,6 +272,7 @@ jobs:
         with:
           scan-args: |
             --recursive
+            --allow-no-lockfiles
             ./
 
       - name: zizmor GitHub Actions security audit
