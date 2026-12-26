@@ -1,6 +1,6 @@
 # Titanium
 
-Titanium é uma linguagem de programação de sistemas em desenvolvimento. Seu compilador, `titc`, tem núcleo em C++ e usa LLVM para gerar código de máquina nativo por meio de LLVM IR.
+Titanium é uma linguagem de programação de sistemas em desenvolvimento. Seu compilador, `titc`, tem núcleo em C++17, oferece uma interface pública C ABI e usa LLVM para gerar código de máquina nativo por meio de LLVM IR.
 
 <!-- TITANIUM-DASHBOARD:START -->
 ## 📊 Project Dashboard
@@ -98,15 +98,15 @@ O LLVM IR gerado contém uma função nativa `main` que chama a função C `puts
 - SIMD/vectorization depende de loops e operações vetoriais representados no IR; a linguagem ainda não possui esses constructos.
 - Os cálculos atuais são inteiros de 64 bits; números decimais e variáveis em expressões ainda não estão implementados.
 - O núcleo `MemoryChecker` implementa e testa regras básicas de ownership, move e empréstimos, mas ainda não analisa programas `.ti`.
-- A API de interoperabilidade multilíngue ainda não está implementada.
+- A C ABI inicial expõe a versão do compilador e a validação sintática; FFI completa e bindings ainda não estão implementados.
 
 ## Arquitetura e tecnologias
 
 - **C++17 ou superior:** implementação principal do compilador.
-- **C:** ABI, runtime e interoperabilidade nativa planejada.
+- **C:** interface pública C ABI para consumidores escritos em C.
 - **CMake:** configuração e build.
 - **Shell:** automação de build, testes e empacotamento.
-- **Assembly:** componentes e testes específicos de arquitetura quando necessários.
+- **Assembly:** saída nativa emitida pelo backend LLVM; rotinas escritas manualmente serão usadas apenas quando justificadas por uma otimização específica.
 - **LLVM:** representação intermediária, otimização e geração de código nativo.
 
 A interoperabilidade com outras linguagens será construída por interfaces documentadas, começando por C ABI/FFI e bindings específicos. A compatibilidade depende da ABI, runtime e plataforma de cada linguagem; não é automática nem universal.
