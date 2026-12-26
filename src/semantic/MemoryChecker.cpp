@@ -154,17 +154,17 @@ void MemoryChecker::endBorrow(const std::string& reference) {
         fail("referência '" + reference + "' inexistente ou já encerrada");
     }
 
-    const Reference& reference = found->second;
-    if (reference.ownerScope >= scopes_.size()) {
+    const Reference& borrowInfo = found->second;
+    if (borrowInfo.ownerScope >= scopes_.size()) {
         fail("escopo proprietário inválido para a referência '" + found->first + "'");
     }
-    auto ownerIt = scopes_[reference.ownerScope].find(reference.variable);
-    if (ownerIt == scopes_[reference.ownerScope].end()) {
-        fail("variável proprietária '" + reference.variable + "' não existe mais");
+    auto ownerIt = scopes_[borrowInfo.ownerScope].find(borrowInfo.variable);
+    if (ownerIt == scopes_[borrowInfo.ownerScope].end()) {
+        fail("variável proprietária '" + borrowInfo.variable + "' não existe mais");
     }
 
     Variable& owner = ownerIt->second;
-    if (reference.kind == BorrowKind::Mutable) {
+    if (borrowInfo.kind == BorrowKind::Mutable) {
         owner.mutableBorrow = false;
     } else if (owner.immutableBorrows > 0) {
         --owner.immutableBorrows;
