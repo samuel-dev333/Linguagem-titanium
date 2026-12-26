@@ -72,6 +72,9 @@ void Lexer::scanToken() {
         case '=':
             addToken(TokenType::Equal);
             return;
+        case ':':
+            addToken(TokenType::Colon);
+            return;
         case ';':
             addToken(TokenType::Semicolon);
             return;
@@ -106,8 +109,11 @@ void Lexer::scanToken() {
             advance();
         }
         const std::string identifier = source_.substr(start_, current_ - start_);
-        addToken(identifier == "print" ? TokenType::Print : TokenType::Identifier,
-                 identifier);
+        TokenType type = TokenType::Identifier;
+        if (identifier == "print") type = TokenType::Print;
+        else if (identifier == "let") type = TokenType::Let;
+        else if (identifier == "const") type = TokenType::Const;
+        addToken(type, identifier);
         return;
     }
 
