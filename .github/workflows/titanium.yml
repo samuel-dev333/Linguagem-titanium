@@ -171,7 +171,7 @@ jobs:
           commit = subprocess.check_output(["git", "log", "-1", "--format=%h"], text=True).strip()
           commit_subject = subprocess.check_output(["git", "log", "-1", "--format=%s"], text=True).strip().replace("|", "\\|")
           commit_date = subprocess.check_output(["git", "log", "-1", "--date=short", "--format=%ad"], text=True).strip()
-          now_brasilia = datetime.datetime.now(ZoneInfo("America/Sao_Paulo"))
+          now_brasilia = datetime.datetime.now(ZoneInfo("America/Maceio"))
           dashboard_date = now_brasilia.strftime("%Y-%m-%d")
           dashboard_time_24h = now_brasilia.strftime("%H:%M:%S (BRT)")
           dashboard_time_12h = now_brasilia.strftime("%I:%M:%S %p (BRT)")
@@ -190,9 +190,9 @@ jobs:
               | CI | [![Titanium CI](https://github.com/{repository}/actions/workflows/titanium.yml/badge.svg?branch=main)](https://github.com/{repository}/actions/workflows/titanium.yml) |
               | Default branch | main |
               | Latest commit | [{commit}](https://github.com/{repository}/commit/{commit}) — {commit_subject} ({commit_date}) |
-              | Dashboard date (Brasília) | {dashboard_date} |
-              | Brasília time (24-hour) | {dashboard_time_24h} |
-              | Brasília time (12-hour) | {dashboard_time_12h} |
+              | Dashboard date (Santana do Mundaú) | {dashboard_date} |
+              | Santana do Mundaú time (24-hour) | {dashboard_time_24h} |
+              | Santana do Mundaú time (12-hour) | {dashboard_time_12h} |
 
               [Workflow run that updated this dashboard]({run_url}).
           """).strip()
