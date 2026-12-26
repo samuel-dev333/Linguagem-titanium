@@ -46,7 +46,28 @@ jobs:
       - name: Install build utilities
         run: |
           sudo apt-get update
-          sudo apt-get install --yes cmake ninja-build zstd curl
+          sudo apt-get install --yes ninja-build zstd curl ca-certificates
+
+      - name: Install official stable CMake 4.5.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          CMAKE_VERSION=4.5.2
+          CMAKE_ARCHIVE="$RUNNER_TEMP/cmake-${CMAKE_VERSION}-linux-x86_64.tar.gz"
+          curl --fail --location --retry 3 \
+            "https://github.com/Kitware/CMake/releases/download/v${CMAKE_VERSION}/cmake-${CMAKE_VERSION}-linux-x86_64.tar.gz" \
+            --output "$CMAKE_ARCHIVE"
+          echo "0a00a79ae6bf9f829d9b88a9b1a770db7a5d6fc188cc18cdec698916ec9c257a  $CMAKE_ARCHIVE" | sha256sum --check -
+          sudo mkdir -p "/opt/cmake-${CMAKE_VERSION}"
+          sudo tar -xzf "$CMAKE_ARCHIVE" --strip-components=1 -C "/opt/cmake-${CMAKE_VERSION}"
+          echo "/opt/cmake-${CMAKE_VERSION}/bin" >> "$GITHUB_PATH"
+
+      - name: Verify CMake and Ninja
+        run: |
+          cmake --version
+          ninja --version
+          test "$(cmake --version | awk 'NR == 1 {print $3}')" = "4.5.2"
+          test "$(ninja --version)" = "1.13.2"
 
       - name: Install official stable LLVM 23.1.8
         shell: bash
@@ -392,7 +413,28 @@ jobs:
       - name: Install build utilities
         run: |
           sudo apt-get update
-          sudo apt-get install --yes cmake ninja-build zstd curl
+          sudo apt-get install --yes ninja-build zstd curl ca-certificates
+
+      - name: Install official stable CMake 4.5.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          CMAKE_VERSION=4.5.2
+          CMAKE_ARCHIVE="$RUNNER_TEMP/cmake-${CMAKE_VERSION}-linux-x86_64.tar.gz"
+          curl --fail --location --retry 3 \
+            "https://github.com/Kitware/CMake/releases/download/v${CMAKE_VERSION}/cmake-${CMAKE_VERSION}-linux-x86_64.tar.gz" \
+            --output "$CMAKE_ARCHIVE"
+          echo "0a00a79ae6bf9f829d9b88a9b1a770db7a5d6fc188cc18cdec698916ec9c257a  $CMAKE_ARCHIVE" | sha256sum --check -
+          sudo mkdir -p "/opt/cmake-${CMAKE_VERSION}"
+          sudo tar -xzf "$CMAKE_ARCHIVE" --strip-components=1 -C "/opt/cmake-${CMAKE_VERSION}"
+          echo "/opt/cmake-${CMAKE_VERSION}/bin" >> "$GITHUB_PATH"
+
+      - name: Verify CMake and Ninja
+        run: |
+          cmake --version
+          ninja --version
+          test "$(cmake --version | awk 'NR == 1 {print $3}')" = "4.5.2"
+          test "$(ninja --version)" = "1.13.2"
 
       - name: Install official LLVM 23.1.8
         shell: bash
