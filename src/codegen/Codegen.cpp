@@ -1,5 +1,4 @@
 #include "titanium/Codegen.hpp"
-
 #include <llvm/IR/BasicBlock.h>
 #include <llvm/IR/Constants.h>
 #include <llvm/IR/Function.h>
@@ -12,93 +11,65 @@
 #include <llvm/TargetParser/Host.h>
 #include <llvm/TargetParser/Triple.h>
 #include <llvm/Support/raw_ostream.h>
-
 #include <memory>
 #include <stdexcept>
 #include <string>
-
+#include <unordered_map>
 namespace titanium {
 namespace {
-
-llvm::Value* emitExpression(const Expression& expression,
-                            llvm::IRBuilder<llvm::NoFolder>& builder,
-                            llvm::LLVMContext& context) {
-    auto* integerType = llvm::Type::getInt64Ty(context);
-    if (const auto* literal = dynamic_cast<const IntegerLiteral*>(&expression))
-        return llvm::ConstantInt::getSigned(integerType, literal->value);
-    if (const auto* grouping = dynamic_cast<const GroupingExpression*>(&expression))
-        return emitExpression(*grouping->expression, builder, context);
-    if (const auto* unary = dynamic_cast<const UnaryExpression*>(&expression)) {
-        llvm::Value* operand = emitExpression(*unary->operand, builder, context);
-        if (unary->operation == UnaryOperator::Plus) return operand;
-        return builder.CreateNeg(operand, "titanium.negtmp");
-    }
-    if (const auto* binary = dynamic_cast<const BinaryExpression*>(&expression)) {
-        llvm::Value* left = emitExpression(*binary->left, builder, context);
-        llvm::Value* right = emitExpression(*binary->right, builder, context);
-        switch (binary->operation) {
-            case BinaryOperator::Add: return builder.CreateAdd(left, right, "titanium.addtmp");
-            case BinaryOperator::Subtract: return builder.CreateSub(left, right, "titanium.subtmp");
-            case BinaryOperator::Multiply: return builder.CreateMul(left, right, "titanium.multmp");
-            case BinaryOperator::Divide: return builder.CreateSDiv(left, right, "titanium.divtmp");
-        }
-    }
-    throw std::runtime_error("Codegen: nó de expressão não suportado");
+using VariableStorage = std::unordered_map<std::string, llvm::AllocaInst*>;
+llvm::Value* emitExpression(const Expression& e, llvm::IRBuilder<llvm::NoFolder>& b,
+                            llvm::LLVMContext& c, const VariableStorage& vars) {
+ auto* i64=llvm::Type::getInt64Ty(c);
+ if(auto* n=dynamic_cast<const IntegerLiteral*>(&e)) return llvm::ConstantInt::getSigned(i64,n->value);
+ if(auto* v=dynamic_cast<const VariableExpression*>(&e)) {
+  auto it=vars.find(v->name); if(it==vars.end()) throw std::runtime_error("Codegen: variável não encontrada: "+v->name);
+  return b.CreateLoad(i64,it->second,v->name+".value");
+ }
+ if(auto* g=dynamic_cast<const GroupingExpression*>(&e)) return emitExpression(*g->expression,b,c,vars);
+ if(auto* u=dynamic_cast<const UnaryExpression*>(&e)) {
+  auto* value=emitExpression(*u->operand,b,c,vars);
+  return u->operation==UnaryOperator::Plus?value:b.CreateNeg(value,"titanium.negtmp");
+ }
+ if(auto* x=dynamic_cast<const BinaryExpression*>(&e)) {
+  auto* l=emitExpression(*x->left,b,c,vars); auto* r=emitExpression(*x->right,b,c,vars);
+  switch(x->operation) {
+   case BinaryOperator::Add:return b.CreateAdd(l,r,"titanium.addtmp");
+   case BinaryOperator::Subtract:return b.CreateSub(l,r,"titanium.subtmp");
+   case BinaryOperator::Multiply:return b.CreateMul(l,r,"titanium.multmp");
+   case BinaryOperator::Divide:return b.CreateSDiv(l,r,"titanium.divtmp");
+  }
+ }
+ throw std::runtime_error("Codegen: nó de expressão não suportado");
 }
-
-} // namespace
-
-std::unique_ptr<llvm::Module> Codegen::generateModule(
-    const Program& program, const std::string& moduleName,
-    llvm::LLVMContext& context) const {
-    auto module = std::make_unique<llvm::Module>(moduleName, context);
-    module->setTargetTriple(llvm::Triple(llvm::sys::getDefaultTargetTriple()));
-
-    auto* int32Type = llvm::Type::getInt32Ty(context);
-    auto* bytePointerType = llvm::PointerType::getUnqual(context);
-    llvm::Type* putsParameters[] = {bytePointerType};
-    auto putsFunction = module->getOrInsertFunction(
-        "puts", llvm::FunctionType::get(int32Type, putsParameters, false));
-    llvm::Type* printfParameters[] = {bytePointerType};
-    auto printfFunction = module->getOrInsertFunction(
-        "printf", llvm::FunctionType::get(int32Type, printfParameters, true));
-
-    auto* mainFunction = llvm::Function::Create(
-        llvm::FunctionType::get(int32Type, false),
-        llvm::Function::ExternalLinkage, "main", module.get());
-    auto* entry = llvm::BasicBlock::Create(context, "entry", mainFunction);
-    llvm::IRBuilder<llvm::NoFolder> builder(entry);
-
-    for (const auto& statement : program.statements) {
-        if (const auto* print = dynamic_cast<const PrintStatement*>(statement.get())) {
-            auto* text = builder.CreateGlobalString(print->value, "titanium.string", 0, module.get());
-            builder.CreateCall(putsFunction, {text});
-            continue;
-        }
-        if (const auto* math = dynamic_cast<const MathPrintStatement*>(statement.get())) {
-            auto* format = builder.CreateGlobalString("%s=%lld\n", "titanium.math.format", 0, module.get());
-            auto* source = builder.CreateGlobalString(math->expressionText, "titanium.math.source", 0, module.get());
-            llvm::Value* value = emitExpression(*math->expression, builder, context);
-            builder.CreateCall(printfFunction, {format, source, value});
-            continue;
-        }
-        throw std::runtime_error("Codegen: tipo de instrução ainda não suportado");
-    }
-
-    builder.CreateRet(llvm::ConstantInt::get(int32Type, 0));
-    if (llvm::verifyModule(*module, &llvm::errs()))
-        throw std::runtime_error("Codegen: o LLVM rejeitou o módulo gerado");
-    return module;
 }
-
-std::string Codegen::generate(const Program& program, const std::string& moduleName) const {
-    llvm::LLVMContext context;
-    auto module = generateModule(program, moduleName, context);
-    std::string ir;
-    llvm::raw_string_ostream output(ir);
-    module->print(output, nullptr);
-    output.flush();
-    return ir;
+std::unique_ptr<llvm::Module> Codegen::generateModule(const Program& p,const std::string& name,llvm::LLVMContext& c) const {
+ auto m=std::make_unique<llvm::Module>(name,c); m->setTargetTriple(llvm::Triple(llvm::sys::getDefaultTargetTriple()));
+ auto* i32=llvm::Type::getInt32Ty(c); auto* i64=llvm::Type::getInt64Ty(c); auto* ptr=llvm::PointerType::getUnqual(c);
+ llvm::Type* putsArgs[]={ptr}; auto puts=m->getOrInsertFunction("puts",llvm::FunctionType::get(i32,putsArgs,false));
+ llvm::Type* printfArgs[]={ptr}; auto printf=m->getOrInsertFunction("printf",llvm::FunctionType::get(i32,printfArgs,true));
+ auto* fn=llvm::Function::Create(llvm::FunctionType::get(i32,false),llvm::Function::ExternalLinkage,"main",m.get());
+ auto* entry=llvm::BasicBlock::Create(c,"entry",fn); llvm::IRBuilder<llvm::NoFolder> b(entry); VariableStorage vars;
+ for(const auto& s:p.statements) {
+  if(auto* d=dynamic_cast<const VariableDeclarationStatement*>(s.get())) {
+   auto* initial=emitExpression(*d->initializer,b,c,vars);
+   auto* slot=b.CreateAlloca(i64,nullptr,d->name); b.CreateStore(initial,slot); vars.emplace(d->name,slot); continue;
+  }
+  if(auto* text=dynamic_cast<const PrintStatement*>(s.get())) {
+   auto* str=b.CreateGlobalString(text->value,"titanium.string",0,m.get()); b.CreateCall(puts,{str}); continue;
+  }
+  if(auto* math=dynamic_cast<const MathPrintStatement*>(s.get())) {
+   auto* format=b.CreateGlobalString("%s=%lld\n","titanium.math.format",0,m.get());
+   auto* source=b.CreateGlobalString(math->expressionText,"titanium.math.source",0,m.get());
+   auto* value=emitExpression(*math->expression,b,c,vars); b.CreateCall(printf,{format,source,value}); continue;
+  }
+  throw std::runtime_error("Codegen: tipo de instrução ainda não suportado");
+ }
+ b.CreateRet(llvm::ConstantInt::get(i32,0));
+ if(llvm::verifyModule(*m,&llvm::errs())) throw std::runtime_error("Codegen: o LLVM rejeitou o módulo gerado");
+ return m;
 }
-
+std::string Codegen::generate(const Program& p,const std::string& name) const {
+ llvm::LLVMContext c; auto m=generateModule(p,name,c); std::string ir; llvm::raw_string_ostream out(ir); m->print(out,nullptr); out.flush(); return ir;
+}
 } // namespace titanium
