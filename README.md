@@ -193,4 +193,4 @@ Mostrar a versão:
 
 ## License
 
-Apache License 2.0. Consulte `LICENSE`.
+Apache License 2.0. Consulte `LICENSE` ou acesse http://www.apache.org/licenses/
