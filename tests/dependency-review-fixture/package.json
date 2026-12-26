@@ -1,9 +1,0 @@
-{
-  "name": "titanium-dependency-review-fixture",
-  "version": "0.0.0",
-  "private": true,
-  "description": "Isolated test fixture for GitHub Dependency Review; never used by Titanium.",
-  "dependencies": {
-    "lodash": "4.17.20"
-  }
-}
