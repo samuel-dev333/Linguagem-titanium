@@ -48,7 +48,7 @@ void TargetMachine::emitObject(llvm::Module& module,
             options,
             std::optional<llvm::Reloc::Model>{llvm::Reloc::PIC_},
             std::nullopt,
-            llvm::CodeGenOptLevel::Default));
+            llvm::CodeGenOptLevel::Aggressive));
 
     if (!machine) {
         throw std::runtime_error(
