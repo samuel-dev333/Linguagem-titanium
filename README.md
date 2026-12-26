@@ -13,10 +13,10 @@ Titanium é uma linguagem de programação de sistemas em desenvolvimento. Seu c
 | Build | CMake + Ninja |
 | CI | [![Titanium CI](https://github.com/samuel-dev333/Linguagem-titanium/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/samuel-dev333/Linguagem-titanium/actions/workflows/ci.yml) |
 | Default branch | main |
-| Latest commit | [ff640e9](https://github.com/samuel-dev333/Linguagem-titanium/commit/ff640e9) — feat(optimizer): implement LLVM O3 pass pipeline (2026-12-25) |
-| Dashboard updated | 2026-12-26 00:45 UTC |
+| Latest commit | [13ab07a](https://github.com/samuel-dev333/Linguagem-titanium/commit/13ab07a) — docs: update project dashboard (2026-12-25) |
+| Dashboard updated | 2026-12-25 23:56 UTC |
 
-[Workflow run that updated this dashboard](https://github.com/samuel-dev333/Linguagem-titanium/actions/runs/51872744502).
+[Workflow run that updated this dashboard](https://github.com/samuel-dev333/Linguagem-titanium/actions/runs/51867323116).
 <!-- TITANIUM-DASHBOARD:END -->
 
 ## Sintaxe inicial
@@ -75,11 +75,13 @@ print("Olá!");
 - **Expressões matemáticas:** avalia em tempo de compilação operações inteiras `+`, `-`, `*`, `/`, sinais unários e parênteses.
 - **AST (C++):** representa instruções de texto e de cálculo.
 - **Codegen (C++/LLVM):** constrói módulos LLVM e incorpora o texto final das instruções de saída.
+- **Optimizer (C++/LLVM):** executa o pipeline padrão `default<O3>` do LLVM nos módulos usados para gerar executáveis nativos.
+- **Backend de máquina:** usa `CodeGenOptLevel::Aggressive` ao emitir objetos nativos.
 - **TargetMachine (C++/LLVM):** emite arquivos objeto para o target nativo da máquina hospedeira.
 - **Linker (C++):** invoca Clang ou um driver C compatível para produzir o executável.
 - **titc:** oferece `check`, `emit-ir`, `build` e `--version`.
 
-O LLVM IR gerado contém uma função nativa `main` que chama a função C `puts`. A sintaxe Titanium não exige declarar `main`.
+O LLVM IR gerado contém uma função nativa `main` que chama a função C `puts`. A sintaxe Titanium não exige declarar `main`. No comando `build`, o módulo passa pelo pipeline LLVM `default<O3>` antes da emissão do objeto; o backend também recebe nível de otimização agressivo.
 
 ### Limites desta etapa
 
@@ -87,6 +89,9 @@ O LLVM IR gerado contém uma função nativa `main` que chama a função C `puts
 - Targets cruzados ainda não estão implementados.
 - O linker externo precisa estar disponível no `PATH` (Clang, `cc` ou `gcc`).
 - Variáveis, tipos, funções, controle de fluxo e blocos por indentação ainda não estão implementados.
+- A AST ainda não representa operações matemáticas como instruções LLVM: as expressões atuais são calculadas durante o parsing e convertidas em texto. Portanto, o pipeline O3 já está ativo, mas ainda não pode otimizar operações aritméticas de programas Titanium.
+- LTO/ThinLTO não está habilitado; será integrado quando o linker e a configuração de targets oferecerem uma interface segura para isso.
+- SIMD/vectorization depende de loops e operações vetoriais representados no IR; a linguagem ainda não possui esses constructos.
 - Os cálculos atuais são inteiros de 64 bits; números decimais e variáveis em expressões ainda não estão implementados.
 - O núcleo `MemoryChecker` implementa e testa regras básicas de ownership, move e empréstimos, mas ainda não analisa programas `.ti`.
 - A API de interoperabilidade multilíngue ainda não está implementada.
@@ -177,7 +182,10 @@ Mostrar a versão:
 3. Integrar o `MemoryChecker` à AST, ao parser e ao comando `check`.
 4. Implementar funções, controle de fluxo, estruturas e módulos.
 5. Desenvolver a API C ABI/FFI e bindings para interoperabilidade.
-6. Expandir targets e validar builds nativos em diferentes arquiteturas.
+6. Representar expressões tipadas diretamente na AST e gerar operações LLVM (`i64`, `double`, `i1`) em vez de pré-calcular tudo no parser.
+7. Implementar variáveis locais em SSA, `alloca` no entry block e promoção `mem2reg`.
+8. Adicionar LTO/ThinLTO configurável e benchmarks comparativos com Clang `-O3`.
+9. Expandir targets e validar builds nativos em diferentes arquiteturas.
 
 ## License
 
