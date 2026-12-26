@@ -170,7 +170,10 @@ jobs:
           commit = subprocess.check_output(["git", "log", "-1", "--format=%h"], text=True).strip()
           commit_subject = subprocess.check_output(["git", "log", "-1", "--format=%s"], text=True).strip().replace("|", "\\|")
           commit_date = subprocess.check_output(["git", "log", "-1", "--date=short", "--format=%ad"], text=True).strip()
-          updated = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+          now_utc = datetime.datetime.now(datetime.timezone.utc)
+          dashboard_date = now_utc.strftime("%Y-%m-%d")
+          dashboard_time_24h = now_utc.strftime("%H:%M:%S UTC")
+          dashboard_time_12h = now_utc.strftime("%I:%M:%S %p UTC")
           repository = os.environ["REPOSITORY"]
           run_url = os.environ["RUN_URL"]
 
@@ -186,7 +189,9 @@ jobs:
               | CI | [![Titanium CI](https://github.com/{repository}/actions/workflows/titanium.yml/badge.svg?branch=main)](https://github.com/{repository}/actions/workflows/titanium.yml) |
               | Default branch | main |
               | Latest commit | [{commit}](https://github.com/{repository}/commit/{commit}) — {commit_subject} ({commit_date}) |
-              | Dashboard updated | {updated} |
+              | Dashboard date | {dashboard_date} |
+              | UTC time (24-hour) | {dashboard_time_24h} |
+              | UTC time (12-hour) | {dashboard_time_12h} |
 
               [Workflow run that updated this dashboard]({run_url}).
           """).strip()
