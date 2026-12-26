@@ -1,6 +1,6 @@
 # Titanium security toolchain
 
-The security workflows adapt the checks used by the System Monitor repository to
+The unified GitHub Actions workflow adapts the checks used by the System Monitor repository to
 the Titanium compiler's actual source tree and build system.
 
 | Control | Scope | Policy |
@@ -14,7 +14,7 @@ the Titanium compiler's actual source tree and build system.
 | Grype | Source SBOM | High and critical vulnerabilities fail the scan; SARIF is uploaded when available. |
 | CodeQL | C++ compiler | Manual build-mode analysis using the project's LLVM/CMake build. |
 | Dependency Review | Pull-request dependency changes | Newly introduced high or critical vulnerabilities block the review. |
-| OpenSSF Scorecard | Repository supply-chain posture | Runs separately with only the OIDC and code-scanning permissions it needs. |
+| OpenSSF Scorecard | Repository supply-chain posture | Runs as an isolated job in the unified workflow, with only the OIDC and code-scanning permissions it needs. |
 | Dependabot | GitHub Actions dependencies | Opens weekly update pull requests; it does not auto-merge changes. |
 
 Third-party GitHub Actions are pinned to full commit SHAs. Jobs use least-privilege
