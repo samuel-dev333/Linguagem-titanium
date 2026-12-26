@@ -36,7 +36,7 @@ void printUsage() {
         << "  titc check <arquivo.ti>\n"
         << "  titc emit-ir <arquivo.ti> [-o arquivo.ll]\n"
         << "  titc emit-asm <arquivo.ti> [-o arquivo.s]\n"
-        << "  titc build <arquivo.ti> [-o executavel>]\n"
+        << "  titc build <arquivo.ti> [-o executavel]\n"
         << "  titc --version\n";
 }
 
