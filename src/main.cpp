@@ -1,6 +1,7 @@
 #include "titanium/Codegen.hpp"
 #include "titanium/Lexer.hpp"
 #include "titanium/Linker.hpp"
+#include "titanium/Optimizer.hpp"
 #include "titanium/Parser.hpp"
 #include "titanium/TargetMachine.hpp"
 
@@ -110,6 +111,7 @@ int buildNative(const titanium::Program& program,
         llvm::LLVMContext context;
         titanium::Codegen codegen;
         auto module = codegen.generateModule(program, moduleName, context);
+        titanium::Optimizer::optimizeForSpeed(*module);
 
         titanium::TargetMachine::emitObject(*module, objectPath.string());
         titanium::Linker::linkExecutable(
