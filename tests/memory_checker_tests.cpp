@@ -66,5 +66,15 @@ int main() {
     if (checker.scopeDepth() != 0) return 8;
     if (!rejects([&] { checker.leaveScope(); })) return 9;
 
+    MemoryChecker shadowChecker;
+    shadowChecker.enterScope();
+    shadowChecker.declareVariable("item", true, false);
+    shadowChecker.enterScope();
+    shadowChecker.borrowVariable("item", "outer_item_ref", BorrowKind::Immutable);
+    shadowChecker.declareVariable("item", true, false);
+    shadowChecker.leaveScope();
+    shadowChecker.moveVariable("item");
+    shadowChecker.leaveScope();
+
     return 0;
 }
