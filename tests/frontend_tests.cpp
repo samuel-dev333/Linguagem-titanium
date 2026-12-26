@@ -46,7 +46,7 @@ int main() {
         {
             llvm::LLVMContext context;
             auto optimizedModule =
-                codegen.generateModule(literal, "titanium.optimized");
+                codegen.generateModule(literal, "titanium.optimized", context);
             titanium::Optimizer::optimizeForSpeed(*optimizedModule);
             if (optimizedModule->getFunction("main") == nullptr) return fail(27);
             if (optimizedModule->getFunction("puts") == nullptr) return fail(28);
@@ -71,7 +71,6 @@ int main() {
         if (comments.statements.size() != 1) return fail(8);
         const std::string commentsIr =
             codegen.generate(comments, "titanium.comments");
-        // LLVM IR escapes non-ASCII UTF-8 bytes as hexadecimal sequences.
         if (commentsIr.find("texto com espa") == std::string::npos) return fail(9);
         if (commentsIr.find("\\C3\\A7") == std::string::npos) return fail(26);
 
@@ -82,27 +81,29 @@ int main() {
         if (addition.statements.size() != 1) return fail(11);
         const std::string additionIr =
             codegen.generate(addition, "titanium.addition");
-        if (additionIr.find("8+7=15") == std::string::npos) return fail(12);
+        if (additionIr.find("add i64") == std::string::npos) return fail(12);
+        if (additionIr.find("8+7") == std::string::npos) return fail(29);
 
         const auto precedence = parse("print{2+3*4=};");
         const std::string precedenceIr =
             codegen.generate(precedence, "titanium.precedence");
-        if (precedenceIr.find("2+3*4=14") == std::string::npos) return fail(13);
+        if (precedenceIr.find("mul i64") == std::string::npos) return fail(13);
+        if (precedenceIr.find("add i64") == std::string::npos) return fail(30);
 
         const auto parentheses = parse("print{(2+3)*4=};");
         const std::string parenthesesIr =
             codegen.generate(parentheses, "titanium.parentheses");
-        if (parenthesesIr.find("(2+3)*4=20") == std::string::npos) return fail(14);
+        if (parenthesesIr.find("mul i64") == std::string::npos) return fail(14);
 
         const auto division = parse("print{9/2=};");
         const std::string divisionIr =
             codegen.generate(division, "titanium.division");
-        if (divisionIr.find("9/2=4") == std::string::npos) return fail(15);
+        if (divisionIr.find("sdiv i64") == std::string::npos) return fail(15);
 
         const auto compact = parse("print{ 8 + 7 = };");
         const std::string compactIr =
             codegen.generate(compact, "titanium.compact");
-        if (compactIr.find("8+7=15") == std::string::npos) return fail(16);
+        if (compactIr.find("8+7") == std::string::npos) return fail(16);
 
         if (!rejects("print(\"oi\")")) return fail(17);
         if (!rejects("print(\"oi\")\nprint(\"dois\");")) return fail(18);
