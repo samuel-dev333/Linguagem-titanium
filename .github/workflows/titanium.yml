@@ -384,7 +384,9 @@ jobs:
 
   dependency-review:
     name: Dependency Review
-    if: github.event_name == 'pull_request'
+    if: >-
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'push' && github.event.head_commit.message != 'docs: update project dashboard')
     runs-on: ubuntu-26.04
     permissions:
       contents: read
@@ -394,3 +396,5 @@ jobs:
         with:
           fail-on-severity: high
           show-patched-versions: true
+          base-ref: ${{ github.event.pull_request.base.sha || github.event.before }}
+          head-ref: ${{ github.event.pull_request.head.sha || github.sha }}
