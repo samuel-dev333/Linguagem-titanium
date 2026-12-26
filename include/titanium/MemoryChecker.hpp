@@ -47,6 +47,7 @@ private:
         std::string variable;
         BorrowKind kind = BorrowKind::Immutable;
         std::size_t scope = 0;
+        std::size_t ownerScope = 0;
     };
 
     std::vector<std::unordered_map<std::string, Variable>> scopes_;
