@@ -59,7 +59,7 @@ Exit:
 (2+3)*4=20
 ```
 
-A precedência matemática é respeitada: multiplicação e divisão antes de adição e subtração; parênteses podem alterar a ordem. Nesta etapa, os cálculos suportam números inteiros de 64 bits e divisão inteira. Divisão por zero e resultados fora do limite são rejeitados.
+A precedência matemática é respeitada: multiplicação e divisão antes de adição e subtração; parênteses podem alterar a ordem. Nesta etapa, as expressões usam inteiros com sinal de 64 bits e divisão inteira. Literais fora do intervalo de `i64` e divisões por zero com divisor literal direto são rejeitados. Verificações de overflow aritmético e divisão por zero em tempo de execução ainda não estão implementadas.
 
 ### Variáveis e constantes (i64)
 
@@ -90,9 +90,9 @@ Olá!
 
 - **Lexer (C++):** reconhece strings, identificadores, números inteiros, operadores aritméticos, delimitadores, comentários e quebras de linha.
 - **Parser (C++):** reconhece `print("texto");` e `print{expressão=};`; exige ponto e vírgula em todas as instruções.
-- **Expressões matemáticas:** avalia em tempo de compilação operações inteiras `+`, `-`, `*`, `/`, sinais unários e parênteses.
-- **AST (C++):** representa instruções de texto e de cálculo.
-- **Codegen (C++/LLVM):** constrói módulos LLVM e incorpora o texto final das instruções de saída.
+- **Expressões matemáticas:** constrói uma árvore de expressões para operações inteiras `+`, `-`, `*`, `/`, sinais unários, parênteses e referências a variáveis; as operações são emitidas para LLVM IR.
+- **AST (C++):** representa instruções de texto, cálculos e declarações `let`/`const`, além dos nós de expressões literais, variáveis, unárias e binárias.
+- **Codegen (C++/LLVM):** constrói módulos LLVM, gera armazenamento e leituras de variáveis `i64` e emite chamadas de saída para texto e resultados matemáticos.
 - **Optimizer (C++/LLVM):** executa o pipeline padrão `default<O3>` do LLVM nos módulos usados para gerar executáveis nativos.
 - **Backend de máquina:** usa `CodeGenOptLevel::Aggressive` ao emitir objetos nativos.
 - **TargetMachine (C++/LLVM):** emite arquivos objeto e Assembly para o target nativo da máquina hospedeira.
@@ -107,7 +107,7 @@ O LLVM IR gerado contém uma função nativa `main` que chama a função C `puts
 - Targets cruzados ainda não estão implementados.
 - O linker externo precisa estar disponível no `PATH` (Clang, `cc` ou `gcc`).
 - Atribuição após declaração, tipos além de i64, funções, controle de fluxo e blocos por indentação ainda não estão implementados.
-- A AST ainda não representa operações matemáticas como instruções LLVM: as expressões atuais são calculadas durante o parsing e convertidas em texto. Portanto, o pipeline O3 já está ativo, mas ainda não pode otimizar operações aritméticas de programas Titanium.
+- A AST e o Codegen já representam operações matemáticas como instruções LLVM. O pipeline O3 pode otimizar essas operações no caminho de geração de executáveis nativos; a saída `emit-ir` mostra o IR gerado antes da otimização.
 - LTO/ThinLTO não está habilitado; será integrado quando o linker e a configuração de targets oferecerem uma interface segura para isso.
 - SIMD/vectorization depende de loops e operações vetoriais representados no IR; a linguagem ainda não possui esses constructos.
 - Os cálculos atuais usam inteiros de 64 bits; números decimais ainda não estão implementados.
@@ -137,9 +137,9 @@ A interoperabilidade com outras linguagens será construída por interfaces docu
 
 O workflow principal executa em Ubuntu 26.04 e usa:
 
-- LLVM/Clang 23.1.8 (distribuição oficial estável)
-- CMake e Ninja disponíveis no runner
-- GitHub Actions `actions/checkout@v7`
+- LLVM/Clang 23.1.8 (última versão estável confirmada no release oficial)
+- CMake e Ninja instalados a partir do runner Ubuntu 26.04
+- GitHub Actions com versões fixadas por SHA; versões atuais e scanners estão documentados em `docs/SECURITY-TOOLCHAIN.md`
 - Padrão da implementação: C++17
 
 O CI baixa o pacote oficial LLVM 23.1.8, valida a versão e os headers necessários, compila o compilador, executa os testes e verifica a criação e execução de um programa nativo.
