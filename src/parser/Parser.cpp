@@ -76,7 +76,7 @@ std::unique_ptr<Statement> Parser::parsePrint() {
   }
 
  }
- error(peek(),"Esperado '(' para texto ou '{' para cálculo depois de print");
+ error(peek(),"Cálculos em print{...} exigem uma string entre aspas duplas terminada em '='");
 }
 std::unique_ptr<Expression> Parser::parseExpression() {
  auto left=parseTerm();
