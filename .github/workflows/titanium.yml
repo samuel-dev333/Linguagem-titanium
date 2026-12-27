@@ -24,7 +24,7 @@ jobs:
   build-and-test:
     name: Build and test
     if: >-
-      (github.event_name == 'push' && github.event.head_commit.message != 'docs: update project dashboard') ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message != 'docs: update project dashboard') ||
       github.event_name == 'pull_request'
     runs-on: ubuntu-26.04
     permissions:
@@ -38,12 +38,14 @@ jobs:
       - name: Cache LLVM 23.1.8 archive
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
+          lookup-only: ${{ github.event_name == 'pull_request' }}
           path: ~/.cache/titanium/llvm-23.1.8
           key: ${{ runner.os }}-${{ runner.arch }}-llvm-23.1.8
 
       - name: Cache CMake and Ninja build outputs
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
+          lookup-only: ${{ github.event_name == 'pull_request' }}
           path: build
           key: ${{ runner.os }}-${{ runner.arch }}-cmake-ninja-llvm-23.1.8-${{ hashFiles('CMakeLists.txt', 'src/**', 'include/**', 'tests/**') }}
           restore-keys: |
@@ -110,7 +112,7 @@ jobs:
 
       - name: Build and test with Titanium Action
         id: titanium_action
-        uses: samuel-dev333/action-titanium@ac0cd775ca1762a55550d5e5d956478ce9beebf4
+        uses: samuel-dev333/action-titanium@76b1359195378b75444939f85e646d6c672cebaa
         env:
           CC: clang
           CXX: clang++
@@ -149,7 +151,7 @@ jobs:
   update-readme:
     name: Update README dashboard
     if: >-
-      (github.event_name == 'push' && github.event.head_commit.message != 'docs: update project dashboard') ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message != 'docs: update project dashboard') ||
       (github.event_name == 'schedule' && github.event.schedule == '*/5 * * * *') ||
       github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-26.04
@@ -333,7 +335,7 @@ jobs:
   security-scans:
     name: Security and supply-chain scans
     if: >-
-      (github.event_name == 'push' && github.event.head_commit.message != 'docs: update project dashboard') ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message != 'docs: update project dashboard') ||
       github.event_name == 'pull_request' ||
       (github.event_name == 'schedule' && github.event.schedule == '20 14 * * 1') ||
       github.event_name == 'workflow_dispatch'
@@ -497,7 +499,7 @@ jobs:
   codeql:
     name: CodeQL C++ analysis
     if: >-
-      (github.event_name == 'push' && github.event.head_commit.message != 'docs: update project dashboard') ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message != 'docs: update project dashboard') ||
       (github.event_name == 'schedule' && github.event.schedule == '20 14 * * 1') ||
       github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-26.04
@@ -514,12 +516,14 @@ jobs:
       - name: Cache LLVM 23.1.8 archive
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
+          lookup-only: ${{ github.event_name == 'pull_request' }}
           path: ~/.cache/titanium/llvm-23.1.8
           key: ${{ runner.os }}-${{ runner.arch }}-llvm-23.1.8
 
       - name: Cache CodeQL CMake and Ninja build outputs
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
+          lookup-only: ${{ github.event_name == 'pull_request' }}
           path: build-codeql
           key: ${{ runner.os }}-${{ runner.arch }}-codeql-cmake-ninja-llvm-23.1.8-${{ hashFiles('CMakeLists.txt', 'src/**', 'include/**', 'tests/**') }}
           restore-keys: |
@@ -614,6 +618,7 @@ jobs:
 
   compatibility:
     name: 1 - Compatibility and native build tests
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v1.26.')
     runs-on: ubuntu-26.04
     permissions:
       contents: read
@@ -686,7 +691,7 @@ jobs:
           clang++ --version
 
       - name: Compile Titanium and run CTest through ChatGPT Codex Action
-        uses: samuel-dev333/action-titanium@01e31a7e04eb54fb7750e1ad51e99536aac623e5
+        uses: samuel-dev333/action-titanium@76b1359195378b75444939f85e646d6c672cebaa
         env:
           CC: clang
           CXX: clang++
@@ -993,7 +998,7 @@ jobs:
 
   release-gate:
     name: 4 - Enforce all release gates
-    if: always()
+    if: always() && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v1.26.')
     needs:
       - compatibility
       - advanced-security
