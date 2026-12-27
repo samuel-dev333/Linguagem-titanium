@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(Titanium VERSION 1.26.2.1 LANGUAGES C CXX ASM)
+project(Titanium VERSION 1.26.3.1 LANGUAGES C CXX ASM)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
