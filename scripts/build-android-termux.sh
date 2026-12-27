@@ -7,7 +7,7 @@ BUILD_DIR="${ROOT_DIR}/build-termux"
 for tool in cmake ninja clang clang++ llvm-config ctest; do
     if ! command -v "$tool" >/dev/null 2>&1; then
         printf 'Erro: ferramenta obrigatória não encontrada: %s\n' "$tool" >&2
-        printf 'Instale as dependências com: pkg install clang cmake ninja llvm\n' >&2
+        printf 'Instale as dependências com: pkg install clang cmake ninja llvm binutils\n' >&2
         exit 1
     fi
 done
