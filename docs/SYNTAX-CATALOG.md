@@ -240,7 +240,7 @@ Comentários e espaços em branco são tratados pelo lexer e, por isso, não apa
 | `Const` | Palavra `const` |
 | `String` | Texto entre aspas |
 | `Number` | Literal inteiro decimal |
-| `LeftParen`, `RightParen` | `(`, `) ` |
+| `LeftParen`, `RightParen` | `(`, `)` |
 | `LeftBrace`, `RightBrace` | `{`, `}` |
 | `Colon` | `:` |
 | `Plus`, `Minus` | `+`, `-` |
@@ -262,7 +262,6 @@ const fator: i64 = 7;
 print{base + fator =};
 print{base * fator =};
 print{(base + fator) / 3 =};
-print{" + base =};
 ```
 
 ## 13. Sintaxe ainda não implementada
