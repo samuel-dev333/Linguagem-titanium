@@ -47,11 +47,11 @@ Sequências de escape reconhecidas:
 | `\"` | Aspa dupla literal |
 | `\\` | Barra invertida literal |
 
-Outras sequências de escape são rejeitadas. Strings não possuem interpolação nesta versão.
+Outras sequências de escape são rejeitadas. Strings em `print("...")` continuam sendo texto literal; a forma `print{"expressão="}` oferece avaliação explícita de uma expressão numérica.
 
 ## 4. Saída com `print`
 
-Há duas formas distintas de saída.
+Há três formas de saída, com semânticas distintas.
 
 ### 4.1 Texto literal: `print("...");`
 
@@ -88,6 +88,24 @@ Saída:
 ```
 
 O sinal `=` nessa forma é um terminador da expressão de impressão; não é um operador de atribuição ou comparação.
+
+### 4.3 Expressão interpolada em string: `print{"...="};`
+
+Também é possível escrever a expressão como texto entre aspas dentro das chaves. O conteúdo antes do último `=` é analisado como uma expressão Titanium, calculado e exibido com seu resultado. O ponto e vírgula continua obrigatório.
+
+```ti
+print{"8+7="};
+print("8+7=");
+```
+
+Saída:
+
+```text
+8+7=15
+8+7=
+```
+
+A forma entre parênteses nunca calcula o conteúdo. A forma entre chaves exige que a string termine em `=` e que o trecho anterior seja uma expressão válida. Variáveis já declaradas também podem ser usadas na expressão interpolada.
 
 ## 5. Variáveis e constantes
 
@@ -207,7 +225,8 @@ statement        = print_statement
                  | variable_declaration ;
 
 print_statement  = "print", ( "(" , string , ")"
-                             | "{" , expression , "=" , "}" ) ;
+                             | "{" , expression , "=" , "}"
+                             | "{" , string_ending_in_equal , "}" ) ;
 
 variable_declaration
                  = ( "let" | "const" ),
@@ -278,7 +297,7 @@ Os itens abaixo são ideias ou etapas futuras, **não são sintaxe suportada nes
 - Escopos e blocos definidos por indentação ou chaves.
 - Arrays, tuplas, estruturas, enums e generics.
 - Importação, módulos e sistema de pacotes.
-- Interpolação de strings.
+- Interpolação geral de strings fora da forma explícita `print{"expressão="};`.
 - Comentários de bloco.
 - Ponteiros, referências e sintaxe de ownership/borrowing na linguagem.
 - Macros, atributos, decorators e metaprogramação.
