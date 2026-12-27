@@ -207,7 +207,6 @@ statement        = print_statement
                  | variable_declaration ;
 
 print_statement  = "print", ( "(" , string , ")"
-                             | "{" , expression , "=" , "}"
                              | "{" , string_ending_in_equal , "}" ) ;
 
 variable_declaration
