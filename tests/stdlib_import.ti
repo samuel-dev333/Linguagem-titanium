@@ -1,0 +1,5 @@
+# Verifica a resolução automática da biblioteca padrão Titanium.
+import "biblioteca.ti";
+
+print{"TIME_SECONDS_PER_MINUTE="};
+print{"SIZE_BYTES_PER_KIB="};

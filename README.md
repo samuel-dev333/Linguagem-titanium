@@ -104,16 +104,17 @@ Olá!
 ```
 ## implementation status 
 
-- **Lexer (C++):** reconhece strings, identificadores, números inteiros, operadores aritméticos, delimitadores, comentários e quebras de linha.
-- **Parser (C++):** reconhece `print("texto");` para texto literal e `print{"expressão="};` para cálculos; exige ponto e vírgula em todas as instruções.
+- **Lexer (C++):** reconhece strings, identificadores, números inteiros, operadores aritméticos, delimitadores, comentários, quebras de linha e a palavra reservada `import`.
+- **Parser (C++):** reconhece importações de módulos, `print("texto");` para texto literal e `print{"expressão="};` para cálculos; exige ponto e vírgula em todas as instruções.
+- **ModuleLoader (C++):** resolve módulos relativos e a biblioteca padrão, remove imports antes da geração de código, deduplica módulos e rejeita ciclos.
 - **Expressões matemáticas:** constrói uma árvore de expressões para operações inteiras `+`, `-`, `*`, `/`, sinais unários, parênteses e referências a variáveis; as operações são emitidas para LLVM IR.
-- **AST (C++):** representa instruções de texto, cálculos e declarações `let`/`const`, além dos nós de expressões literais, variáveis, unárias e binárias.
+- **AST (C++):** representa importações, instruções de texto, cálculos e declarações `let`/`const`, além dos nós de expressões literais, variáveis, unárias e binárias.
 - **Codegen (C++/LLVM):** constrói módulos LLVM, gera armazenamento e leituras de variáveis `i64` e emite chamadas de saída para texto e resultados matemáticos.
 - **Optimizer (C++/LLVM):** executa o pipeline padrão `default<O3>` do LLVM nos módulos usados para gerar executáveis nativos.
 - **Backend de máquina:** usa `CodeGenOptLevel::Aggressive` ao emitir objetos nativos.
 - **TargetMachine (C++/LLVM):** seleciona triples LLVM, CPU e recursos e emite objetos/Assembly para targets disponíveis na distribuição LLVM.
 - **Linker (C++):** aceita driver explícito, sysroot e argumentos separados; descobre executáveis por configuração e PATH sem invocar shell.
-- **titc:** oferece `check`, `emit-ir`, `emit-asm`, `build`, `targets`, `--target`, `--cpu`, `--features`, `--sysroot` e `--linker`.
+- **titc:** oferece `check`, `emit-ir`, `emit-asm`, `build`, `targets`, `--target`, `--cpu`, `--features`, `--sysroot` e `--linker`, além da resolução automática de imports `.ti`.
 
 O LLVM IR gerado contém uma função nativa `main` que chama a função C `puts`. A sintaxe Titanium não exige declarar `main`. No comando `build`, o módulo passa pelo pipeline LLVM `default<O3>` antes da emissão do objeto; o backend também recebe nível de otimização agressivo.
 

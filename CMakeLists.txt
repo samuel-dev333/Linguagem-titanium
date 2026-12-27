@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.20)
 project(Titanium VERSION 1.26.5.1 LANGUAGES C CXX ASM)
 
+include(GNUInstallDirs)
+
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -76,14 +78,13 @@ endif()
 target_compile_definitions(titanium_frontend PRIVATE
     TITANIUM_VERSION="${PROJECT_VERSION}"
     TITANIUM_STDLIB_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/std"
-    TITANIUM_STDLIB_INSTALL_DIR="${CMAKE_INSTALL_PREFIX}/share/titanium/std"
+    TITANIUM_STDLIB_INSTALL_DIR="${CMAKE_INSTALL_FULL_DATADIR}/titanium/std"
 )
 
 add_executable(titc src/main.cpp)
 target_link_libraries(titc PRIVATE titanium_frontend)
 target_compile_definitions(titc PRIVATE TITANIUM_VERSION="${PROJECT_VERSION}")
 
-include(GNUInstallDirs)
 install(TARGETS titc RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES std/biblioteca.ti DESTINATION ${CMAKE_INSTALL_DATADIR}/titanium/std)
 
@@ -105,6 +106,11 @@ if(BUILD_TESTING)
     add_executable(titanium_module_loader_tests tests/module_loader_tests.cpp)
     target_link_libraries(titanium_module_loader_tests PRIVATE titanium_frontend)
     add_test(NAME titanium_module_loader_tests COMMAND titanium_module_loader_tests)
+
+    add_test(NAME titanium_stdlib_check
+        COMMAND titc check ${CMAKE_CURRENT_SOURCE_DIR}/std/biblioteca.ti)
+    add_test(NAME titanium_stdlib_import_check
+        COMMAND titc check ${CMAKE_CURRENT_SOURCE_DIR}/tests/stdlib_import.ti)
 
     add_executable(titanium_target_tests tests/target_tests.cpp)
     target_link_libraries(titanium_target_tests PRIVATE titanium_frontend)
