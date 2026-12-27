@@ -11,7 +11,7 @@ Um programa Titanium é uma sequência de instruções. Cada instrução precisa
 print("Olá, Titanium!");
 let idade: i64 = 11;
 const limite: i64 = 100;
-print{idade + limite =};
+print{"idade + limite="};
 ```
 
 ## 2. Comentários
@@ -47,11 +47,11 @@ Sequências de escape reconhecidas:
 | `\"` | Aspa dupla literal |
 | `\\` | Barra invertida literal |
 
-Outras sequências de escape são rejeitadas. Strings em `print("...")` continuam sendo texto literal; a forma `print{"expressão="}` oferece avaliação explícita de uma expressão numérica.
+Outras sequências de escape são rejeitadas. Strings em `print("...")` são texto literal; cálculos usam obrigatoriamente `print{"expressão="}` com aspas duplas dentro das chaves.
 
 ## 4. Saída com `print`
 
-Há três formas de saída, com semânticas distintas.
+Há duas formas de saída, com semânticas distintas.
 
 ### 4.1 Texto literal: `print("...");`
 
@@ -69,14 +69,14 @@ Saída:
 Resultado:
 ```
 
-### 4.2 Expressão calculada: `print{...=};`
+### 4.2 Expressão calculada: `print{"...="};`
 
-Recebe uma expressão matemática entre chaves e exige um sinal de igual (`=`) antes da chave de fechamento. O compilador exibe a expressão e seu resultado.
+Recebe uma string entre aspas duplas dentro das chaves. O conteúdo da string deve terminar em `=`; o compilador analisa o trecho anterior como expressão e exibe a expressão e seu resultado. Aspas duplas são obrigatórias.
 
 ```ti
-print{8 + 7 =};
-print{2 + 3 * 4 =};
-print{(2 + 3) * 4 =};
+print{"8 + 7="};
+print{"2 + 3 * 4="};
+print{"(2 + 3) * 4="};
 ```
 
 Saída:
@@ -87,25 +87,7 @@ Saída:
 (2+3)*4=20
 ```
 
-O sinal `=` nessa forma é um terminador da expressão de impressão; não é um operador de atribuição ou comparação.
-
-### 4.3 Expressão interpolada em string: `print{"...="};`
-
-Também é possível escrever a expressão como texto entre aspas dentro das chaves. O conteúdo antes do último `=` é analisado como uma expressão Titanium, calculado e exibido com seu resultado. O ponto e vírgula continua obrigatório.
-
-```ti
-print{"8+7="};
-print("8+7=");
-```
-
-Saída:
-
-```text
-8+7=15
-8+7=
-```
-
-A forma entre parênteses nunca calcula o conteúdo. A forma entre chaves exige que a string termine em `=` e que o trecho anterior seja uma expressão válida. Variáveis já declaradas também podem ser usadas na expressão interpolada.
+O sinal `=` final, dentro da string, marca o fim da expressão a ser exibida; não é um operador de atribuição ou comparação.
 
 ## 5. Variáveis e constantes
 
@@ -114,7 +96,7 @@ As declarações usam `let` ou `const`, seguidos por nome, dois-pontos, tipo, si
 ```ti
 let idade: i64 = 11;
 const ano: i64 = 2026;
-print{idade + ano =};
+print{"idade + ano="};
 ```
 
 Regras atuais:
@@ -140,7 +122,7 @@ Números são escritos como dígitos decimais, sem separador de milhar ou sufixo
 ```ti
 let quantidade: i64 = 42;
 const temperatura: i64 = -5;
-print{quantidade + temperatura =};
+print{"quantidade + temperatura="};
 ```
 
 Valores fora do intervalo aceito pelo inteiro de 64 bits são rejeitados. Números decimais, notação científica e sufixos numéricos não fazem parte da sintaxe atual.
@@ -160,12 +142,12 @@ As expressões aceitam números inteiros, variáveis já declaradas, parênteses
 Exemplos:
 
 ```ti
-print{10 + 5 =};
-print{10 - 5 =};
-print{10 * 5 =};
-print{10 / 5 =};
-print{-10 + +5 =};
-print{(10 + 5) * 2 =};
+print{"10 + 5="};
+print{"10 - 5="};
+print{"10 * 5="};
+print{"10 / 5="};
+print{"-10 + +5="};
+print{"(10 + 5) * 2="};
 ```
 
 ### 7.1 Precedência
@@ -206,9 +188,9 @@ Os nomes de tipo, como `i64`, são tokens identificadores comuns; o parser valid
 | Símbolo | Função |
 |---|---|
 | `(` e `)` | String de `print(...)` e agrupamento de expressões |
-| `{` e `}` | Expressão de `print{...=}` |
+| `{` e `}` | Expressão calculada em `print{"...="}` |
 | `:` | Separação entre nome e tipo |
-| `=` | Inicializador de declaração ou terminador da expressão de impressão |
+| `=` | Inicializador de declaração ou marcador final dentro da string de cálculo |
 | `;` | Fim obrigatório de cada instrução |
 | `#` | Início de comentário até o fim da linha |
 
@@ -279,9 +261,9 @@ print("Calculadora Titanium");
 let base: i64 = 8;
 const fator: i64 = 7;
 
-print{base + fator =};
-print{base * fator =};
-print{(base + fator) / 3 =};
+print{"base + fator="};
+print{"base * fator="};
+print{"(base + fator) / 3="};
 ```
 
 ## 13. Sintaxe ainda não implementada
