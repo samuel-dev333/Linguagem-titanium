@@ -1,4 +1,5 @@
 #include "titanium/Parser.hpp"
+#include "titanium/Lexer.hpp"
 #include <stdexcept>
 #include <utility>
 namespace titanium {
@@ -45,9 +46,40 @@ std::unique_ptr<Statement> Parser::parsePrint() {
   return std::make_unique<PrintStatement>(value);
  }
  if(match(TokenType::LeftBrace)) {
-  auto e=parseExpression(); consume(TokenType::Equal,"Esperado '=' depois da expressão matemática");
+  if (check(TokenType::String)) {
+   const Token& textTemplate = advance();
+   if (textTemplate.lexeme.empty() || textTemplate.lexeme.back() != '=') {
+    error(textTemplate, "A string de cálculo dentro de print{...} deve terminar com '='");
+   }
+
+   const std::string expressionSource =
+       textTemplate.lexeme.substr(0, textTemplate.lexeme.size() - 1);
+   if (expressionSource.empty()) {
+    error(textTemplate, "A expressão interpolada não pode estar vazia");
+   }
+
+   Lexer expressionLexer(expressionSource);
+   const auto expressionTokens = expressionLexer.scanTokens();
+   Parser expressionParser(expressionTokens);
+   expressionParser.declaredVariables_ = declaredVariables_;
+   auto expression = expressionParser.parseExpression();
+   if (!expressionParser.check(TokenType::EndOfFile)) {
+    expressionParser.error(expressionParser.peek(),
+                           "Conteúdo inesperado depois da expressão interpolada");
+   }
+
+   const auto source = expressionParser.expressionText(*expression);
+   consume(TokenType::RightBrace,
+           "Esperado '}' depois da string de cálculo");
+   return std::make_unique<MathPrintStatement>(
+       source, std::move(expression));
+  }
+
+  auto expression=parseExpression();
+  consume(TokenType::Equal,"Esperado '=' depois da expressão matemática");
   consume(TokenType::RightBrace,"Esperado '}' depois do sinal '='");
-  auto source=expressionText(*e); return std::make_unique<MathPrintStatement>(source,std::move(e));
+  auto source=expressionText(*expression);
+  return std::make_unique<MathPrintStatement>(source,std::move(expression));
  }
  error(peek(),"Esperado '(' para texto ou '{' para cálculo depois de print");
 }
