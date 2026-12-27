@@ -113,7 +113,7 @@ int main() {
             codegen.generate(division, "titanium.division");
         if (divisionIr.find("sdiv i64") == std::string::npos) return fail(15);
 
-        const auto compact = parse("print{\\\"8 + 7=\\\"};");
+        const auto compact = parse("print{\"8 + 7=\"};");
         const std::string compactIr =
             codegen.generate(compact, "titanium.compact");
         if (compactIr.find("8+7") == std::string::npos) return fail(16);
