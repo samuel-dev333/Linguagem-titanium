@@ -108,6 +108,9 @@ jobs:
 
       - name: Build and test with Titanium Action
         uses: samuel-dev333/action-titanium@01e31a7e04eb54fb7750e1ad51e99536aac623e5
+        env:
+          CC: clang
+          CXX: clang++
         with:
           llvm-dir: ${{ env.LLVM_DIR }}
           build-dir: build
