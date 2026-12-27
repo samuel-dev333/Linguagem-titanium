@@ -106,18 +106,13 @@ jobs:
           test -f "$(llvm-config --includedir)/llvm/TargetParser/Host.h"
           test -f "$LLVM_DIR/LLVMConfig.cmake"
 
-      - name: Configure
-        run: |
-          CC="$(command -v clang)" CXX="$(command -v clang++)" \
-            cmake -S . -B build -G Ninja \
-              -DCMAKE_BUILD_TYPE=Release \
-              -DLLVM_DIR="$LLVM_DIR"
-
-      - name: Build
-        run: cmake --build build --parallel 2
-
-      - name: Run unit tests
-        run: ctest --test-dir build --output-on-failure
+      - name: Build and test with Titanium Action
+        uses: samuel-dev333/action-titanium@01e31a7e04eb54fb7750e1ad51e99536aac623e5
+        with:
+          llvm-dir: ${{ env.LLVM_DIR }}
+          build-dir: build
+          build-type: Release
+          run-tests: "true"
 
       - name: Verify CLI and LLVM IR generation
         run: |
