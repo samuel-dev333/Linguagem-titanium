@@ -244,6 +244,7 @@ identifier       = ( letter | "_" ),
                    { letter | digit | "_" } ;
 integer          = digit, { digit } ;
 string           = '"', { string_character | escape }, '"' ;
+string_ending_in_equal = '"', expression, '=', '"' ;
 escape           = "\\n" | "\\t" | "\\\"" | "\\\\" ;
 ```
 
