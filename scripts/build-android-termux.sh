@@ -12,6 +12,26 @@ for tool in cmake ninja clang clang++ llvm-config ctest; do
     fi
 done
 
+HOST_TARGET="$(llvm-config --host-target)"
+case "$HOST_TARGET" in
+    *android*) ;;
+    *)
+        printf 'Erro: LLVM não informa um target Android nativo (%s).\n' "$HOST_TARGET" >&2
+        printf 'Não vou gerar um binário que possa ser incompatível com o Termux.\n' >&2
+        exit 1
+        ;;
+esac
+
+ELF_READER=""
+if command -v llvm-readelf >/dev/null 2>&1; then
+    ELF_READER="$(command -v llvm-readelf)"
+elif command -v readelf >/dev/null 2>&1; then
+    ELF_READER="$(command -v readelf)"
+else
+    printf 'Erro: instale binutils ou llvm para validar o formato ELF.\n' >&2
+    exit 1
+fi
+
 LLVM_DIR="$(llvm-config --cmakedir)"
 if [[ ! -f "${LLVM_DIR}/LLVMConfig.cmake" ]]; then
     printf 'Erro: LLVMConfig.cmake não foi encontrado em %s\n' "$LLVM_DIR" >&2
@@ -31,13 +51,7 @@ ctest --test-dir "$BUILD_DIR" --output-on-failure
 "$BUILD_DIR/titc" check "$ROOT_DIR/tests/teste.ti"
 "$BUILD_DIR/titc" build "$ROOT_DIR/tests/teste.ti" -o "$BUILD_DIR/titanium-termux-smoke"
 
-if command -v readelf >/dev/null 2>&1; then
-    readelf -h "$BUILD_DIR/titanium-termux-smoke" | grep -E 'Class:|Machine:|Type:'
-elif command -v llvm-readelf >/dev/null 2>&1; then
-    llvm-readelf -h "$BUILD_DIR/titanium-termux-smoke" | grep -E 'Class:|Machine:|Type:'
-else
-    printf 'Aviso: readelf/llvm-readelf não disponível; validação ELF explícita ignorada.\n'
-fi
+"$ELF_READER" -h "$BUILD_DIR/titanium-termux-smoke" | grep -E 'Class:|Machine:|Type:'
 
 actual_output="$("$BUILD_DIR/titanium-termux-smoke")"
 expected_output="$(printf 'oi\n8+7=15')"
