@@ -9,6 +9,7 @@
 #include <llvm/IR/Module.h>
 #include <llvm/Support/FileSystem.h>
 #include <llvm/Support/raw_ostream.h>
+#include <llvm/TargetParser/Triple.h>
 
 #include <exception>
 #include <filesystem>
@@ -92,7 +93,7 @@ int writeIR(const titanium::Program& program, const std::string& moduleName,
     titanium::Codegen codegen;
     auto module = codegen.generateModule(program, moduleName, context);
     if (!target.triple.empty()) {
-        module->setTargetTriple(titanium::TargetMachine::resolveTriple(target.triple));
+        module->setTargetTriple(llvm::Triple(titanium::TargetMachine::resolveTriple(target.triple)));
     }
     if (!prepareOutputDirectory(outputPath)) return 2;
     std::error_code error;
