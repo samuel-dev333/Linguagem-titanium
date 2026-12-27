@@ -15,6 +15,7 @@ struct UnaryExpression final : Expression { UnaryOperator operation; std::unique
 enum class BinaryOperator { Add, Subtract, Multiply, Divide };
 struct BinaryExpression final : Expression { BinaryOperator operation; std::unique_ptr<Expression> left, right; BinaryExpression(BinaryOperator o, std::unique_ptr<Expression> l, std::unique_ptr<Expression> r) : operation(o), left(std::move(l)), right(std::move(r)) {} };
 struct Statement : ASTNode { virtual ~Statement() = default; };
+struct ImportStatement final : Statement { std::string path; explicit ImportStatement(std::string p) : path(std::move(p)) {} };
 struct VariableDeclarationStatement final : Statement {
  std::string name, typeName; bool isConstant; std::unique_ptr<Expression> initializer;
  VariableDeclarationStatement(std::string n, std::string t, bool c, std::unique_ptr<Expression> v) : name(std::move(n)), typeName(std::move(t)), isConstant(c), initializer(std::move(v)) {}

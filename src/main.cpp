@@ -1,6 +1,7 @@
 #include "titanium/Codegen.hpp"
 #include "titanium/Lexer.hpp"
 #include "titanium/Linker.hpp"
+#include "titanium/ModuleLoader.hpp"
 #include "titanium/Optimizer.hpp"
 #include "titanium/Parser.hpp"
 #include "titanium/TargetMachine.hpp"
@@ -59,13 +60,13 @@ void printUsage() {
 
 bool parseProgram(const std::filesystem::path& inputPath,
                   titanium::Program& program) {
-    std::ifstream input(inputPath);
-    if (!input) {
-        std::cerr << "Erro: não foi possível abrir '" << inputPath.string() << "'\n";
+    std::string source;
+    try {
+        source = titanium::ModuleLoader::loadSource(inputPath);
+    } catch (const std::exception& error) {
+        std::cerr << "Erro ao carregar módulos: " << error.what() << '\n';
         return false;
     }
-    const std::string source((std::istreambuf_iterator<char>(input)),
-                             std::istreambuf_iterator<char>());
     titanium::Lexer lexer(source);
     const auto tokens = lexer.scanTokens();
     titanium::Parser parser(tokens);

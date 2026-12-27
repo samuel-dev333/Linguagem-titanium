@@ -231,9 +231,23 @@ Mostrar a versão:
 ./build/titc --version
 ```
 
-## Biblioteca padrão
+## Biblioteca padrão e módulos
 
-`std/biblioteca.ti` é o ponto inicial reservado para a biblioteca padrão oficial. Está vazio intencionalmente: a Titanium ainda não possui sintaxe de módulos ou importação.
+A biblioteca padrão inicial está em `std/biblioteca.ti`. Ela fornece constantes oficiais para unidades de tempo, tamanhos binários, escalas matemáticas e códigos de saída.
+
+Importe a biblioteca no início de um arquivo:
+
+```ti
+import "biblioteca.ti";
+
+print{"TITANIUM_VERSION_MAJOR="};
+print{"TIME_SECONDS_PER_MINUTE="};
+print{"SIZE_BYTES_PER_KIB="};
+```
+
+O `titc` procura primeiro o arquivo relativo ao módulo importador e, depois, nos diretórios da biblioteca padrão. A variável de ambiente `TITANIUM_STDLIB_DIR` permite configurar um diretório alternativo. Imports devem ficar no início do arquivo, usar caminhos relativos e terminar em `.ti`. Os módulos são processados antes do arquivo principal; importações repetidas são carregadas uma vez e ciclos são rejeitados.
+
+**Limite atual:** a Titanium ainda não possui funções, tipos compostos ou aliases de módulos. Portanto, esta primeira versão da biblioteca oferece constantes `i64` utilizáveis diretamente. Funções da biblioteca padrão dependem da implementação completa de funções e chamadas na linguagem.
 
 ## Próximas etapas
 

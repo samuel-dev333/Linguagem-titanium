@@ -1,0 +1,38 @@
+# Titanium Standard Library
+# Arquivo: biblioteca.ti
+# Nesta versão, a linguagem suporta constantes i64 e importação de módulos.
+# Os valores abaixo são reutilizáveis e não produzem saída ao importar.
+
+# Versão do compilador Titanium (1.26.5.1).
+const TITANIUM_VERSION_MAJOR: i64 = 1;
+const TITANIUM_VERSION_MINOR: i64 = 26;
+const TITANIUM_VERSION_PATCH: i64 = 5;
+const TITANIUM_VERSION_BUILD: i64 = 1;
+
+# Unidades de tempo.
+const TIME_NANOSECONDS_PER_MICROSECOND: i64 = 1000;
+const TIME_MICROSECONDS_PER_MILLISECOND: i64 = 1000;
+const TIME_MILLISECONDS_PER_SECOND: i64 = 1000;
+const TIME_SECONDS_PER_MINUTE: i64 = 60;
+const TIME_MINUTES_PER_HOUR: i64 = 60;
+const TIME_HOURS_PER_DAY: i64 = 24;
+const TIME_DAYS_PER_WEEK: i64 = 7;
+const TIME_MONTHS_PER_YEAR: i64 = 12;
+const TIME_DAYS_PER_COMMON_YEAR: i64 = 365;
+const TIME_DAYS_PER_LEAP_YEAR: i64 = 366;
+
+# Unidades de tamanho binárias.
+const SIZE_BYTES_PER_KIB: i64 = 1024;
+const SIZE_BYTES_PER_MIB: i64 = 1048576;
+const SIZE_BYTES_PER_GIB: i64 = 1073741824;
+const SIZE_KIB_PER_MIB: i64 = 1024;
+const SIZE_MIB_PER_GIB: i64 = 1024;
+
+# Escalas matemáticas inteiras.
+const MATH_DECIMAL_SCALE: i64 = 1000;
+const MATH_PI_TIMES_1000: i64 = 3141;
+const MATH_E_TIMES_1000: i64 = 2718;
+
+# Códigos de saída convencionais.
+const EXIT_SUCCESS: i64 = 0;
+const EXIT_FAILURE: i64 = 1;

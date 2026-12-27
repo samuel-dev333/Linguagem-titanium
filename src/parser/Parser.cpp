@@ -1,5 +1,6 @@
 #include "titanium/Parser.hpp"
 #include "titanium/Lexer.hpp"
+#include <filesystem>
 #include <stdexcept>
 #include <utility>
 namespace titanium {
@@ -8,11 +9,16 @@ Parser::Parser(const std::vector<Token>& tokens) : tokens_(tokens) {
 }
 Program Parser::parseProgram() {
  Program p;
+ bool sawNonImportStatement = false;
  while (!check(TokenType::EndOfFile)) {
   while (match(TokenType::Newline)) {}
   if (check(TokenType::EndOfFile)) break;
+  if (check(TokenType::Import) && sawNonImportStatement)
+   error(peek(), "As instruções import devem aparecer antes das demais instruções");
+  const bool isImport = check(TokenType::Import);
   p.statements.push_back(parseStatement());
   consume(TokenType::Semicolon, "Esperado ';' no final da instrução");
+  if (!isImport) sawNonImportStatement = true;
   while (match(TokenType::Newline)) {}
  }
  return p;
@@ -23,10 +29,17 @@ bool Parser::check(TokenType t) const { return peek().type==t; }
 bool Parser::match(TokenType t) { if (!check(t)) return false; advance(); return true; }
 const Token& Parser::consume(TokenType t,const std::string& m) { if(check(t)) return advance(); error(peek(),m); }
 std::unique_ptr<Statement> Parser::parseStatement() {
+ if(match(TokenType::Import)) return parseImport();
  if(match(TokenType::Print)) return parsePrint();
  if(match(TokenType::Let)) return parseVariableDeclaration(false);
  if(match(TokenType::Const)) return parseVariableDeclaration(true);
- error(peek(),"Instrução desconhecida; esperado 'print', 'let' ou 'const'");
+ error(peek(),"Instrução desconhecida; esperado 'import', 'print', 'let' ou 'const'");
+}
+std::unique_ptr<Statement> Parser::parseImport() {
+ const Token& path=consume(TokenType::String,"Esperado o caminho entre aspas depois de import");
+ if(path.lexeme.empty()) error(path,"O caminho do módulo não pode estar vazio");
+ if(std::filesystem::path(path.lexeme).extension() != ".ti") error(path,"Módulos Titanium devem usar a extensão .ti");
+ return std::make_unique<ImportStatement>(path.lexeme);
 }
 std::unique_ptr<Statement> Parser::parseVariableDeclaration(bool constant) {
  const Token& name=consume(TokenType::Identifier,"Esperado o nome da variável");

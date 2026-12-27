@@ -180,6 +180,7 @@ Palavras reservadas reconhecidas:
 | `print` | Instrução de saída |
 | `let` | Declaração de variável |
 | `const` | Declaração de constante |
+| `import` | Importação de módulo `.ti` |
 
 Os nomes de tipo, como `i64`, são tokens identificadores comuns; o parser valida o tipo permitido no contexto da declaração.
 
@@ -203,8 +204,11 @@ A gramática abaixo representa a estrutura aceita pelo parser atual. As restriç
 ```ebnf
 program          = { newline }, { statement, ";", { newline } }, EOF ;
 
-statement        = print_statement
+statement        = import_statement
+                 | print_statement
                  | variable_declaration ;
+
+import_statement = "import", string ;
 
 print_statement  = "print", ( "(" , string , ")"
                              | "{" , string_ending_in_equal , "}" ) ;
@@ -239,6 +243,7 @@ Comentários e espaços em branco são tratados pelo lexer e, por isso, não apa
 | `Print` | Palavra `print` |
 | `Let` | Palavra `let` |
 | `Const` | Palavra `const` |
+| `Import` | Palavra `import` |
 | `String` | Texto entre aspas |
 | `Number` | Literal inteiro decimal |
 | `LeftParen`, `RightParen` | `(`, `)` |
@@ -265,7 +270,19 @@ print{"base * fator="};
 print{"(base + fator) / 3="};
 ```
 
-## 13. Sintaxe ainda não implementada
+## 13. Importação de módulos
+
+As importações devem aparecer antes de qualquer declaração ou instrução do arquivo. O caminho precisa estar entre aspas e apontar para um arquivo `.ti`.
+
+```ti
+import "biblioteca.ti";
+
+print{"TIME_SECONDS_PER_MINUTE="};
+```
+
+A resolução procura primeiro no diretório do arquivo importador e, depois, nos diretórios da biblioteca padrão. Caminhos absolutos não são aceitos. Módulos importados são processados antes do módulo importador. Importações repetidas são deduplicadas e ciclos são rejeitados. Nesta versão, os símbolos importados entram no mesmo escopo global; colisões de nomes são erros.
+
+## 14. Sintaxe ainda não implementada
 
 Os itens abaixo são ideias ou etapas futuras, **não são sintaxe suportada nesta versão**:
 
@@ -286,7 +303,7 @@ Os itens abaixo são ideias ou etapas futuras, **não são sintaxe suportada nes
 
 O repositório contém componentes internos de análise de memória, mas isso não significa que a sintaxe de ownership esteja disponível em arquivos `.ti`.
 
-## 14. Diagnósticos comuns
+## 15. Diagnósticos comuns
 
 | Situação | Resultado esperado |
 |---|---|
@@ -301,7 +318,7 @@ O repositório contém componentes internos de análise de memória, mas isso n�
 | Expressão de cálculo sem `=` antes de `}` | Erro sintático |
 | Divisor literal direto igual a zero | Erro de divisão por zero |
 
-## 15. Relação com o compilador
+## 16. Relação com o compilador
 
 O catálogo documenta a linguagem de entrada `.ti`, não a API C, o LLVM IR, o Assembly ou as opções de linha de comando do compilador. Para comandos como `check`, `emit-ir`, `emit-asm` e `build`, consulte o README principal.
 

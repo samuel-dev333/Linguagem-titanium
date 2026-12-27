@@ -51,6 +51,8 @@ std::unique_ptr<llvm::Module> Codegen::generateModule(const Program& p,const std
  auto* fn=llvm::Function::Create(llvm::FunctionType::get(i32,false),llvm::Function::ExternalLinkage,"main",m.get());
  auto* entry=llvm::BasicBlock::Create(c,"entry",fn); llvm::IRBuilder<llvm::NoFolder> b(entry); VariableStorage vars;
  for(const auto& s:p.statements) {
+  if (dynamic_cast<const ImportStatement*>(s.get()))
+   throw std::runtime_error("Codegen: import não resolvido; use o carregador de módulos do titc");
   if(auto* d=dynamic_cast<const VariableDeclarationStatement*>(s.get())) {
    auto* initial=emitExpression(*d->initializer,b,c,vars);
    auto* slot=b.CreateAlloca(i64,nullptr,d->name); b.CreateStore(initial,slot); vars.emplace(d->name,slot); continue;

@@ -15,7 +15,7 @@ private:
  std::unordered_set<std::string> declaredVariables_;
  const Token& peek() const; const Token& advance(); bool check(TokenType type) const; bool match(TokenType type);
  const Token& consume(TokenType type, const std::string& message);
- std::unique_ptr<Statement> parseStatement(); std::unique_ptr<Statement> parsePrint();
+ std::unique_ptr<Statement> parseStatement(); std::unique_ptr<Statement> parseImport(); std::unique_ptr<Statement> parsePrint();
  std::unique_ptr<Statement> parseVariableDeclaration(bool isConstant);
  std::unique_ptr<Expression> parseExpression(); std::unique_ptr<Expression> parseTerm();
  std::unique_ptr<Expression> parseUnary(); std::unique_ptr<Expression> parsePrimary();

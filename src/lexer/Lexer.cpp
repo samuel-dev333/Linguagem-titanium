@@ -113,6 +113,7 @@ void Lexer::scanToken() {
         if (identifier == "print") type = TokenType::Print;
         else if (identifier == "let") type = TokenType::Let;
         else if (identifier == "const") type = TokenType::Const;
+        else if (identifier == "import") type = TokenType::Import;
         addToken(type, identifier);
         return;
     }
