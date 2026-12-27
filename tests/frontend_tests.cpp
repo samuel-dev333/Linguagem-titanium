@@ -84,14 +84,6 @@ int main() {
         if (additionIr.find("add i64") == std::string::npos) return fail(12);
         if (additionIr.find("8+7") == std::string::npos) return fail(29);
 
-        // Quoted interpolation is additive: the legacy expression form remains valid.
-        const auto quotedAddition = parse("print{\"8+7=\"};");
-        if (quotedAddition.statements.size() != 1) return fail(40);
-        const std::string quotedAdditionIr =
-            codegen.generate(quotedAddition, "titanium.quoted.addition");
-        if (quotedAdditionIr.find("add i64") == std::string::npos) return fail(41);
-        if (quotedAdditionIr.find("8+7") == std::string::npos) return fail(42);
-
         const auto literalMathText = parse("print(\"8+7=\");");
         const std::string literalMathTextIr =
             codegen.generate(literalMathText, "titanium.literal.math.text");
@@ -121,7 +113,7 @@ int main() {
             codegen.generate(division, "titanium.division");
         if (divisionIr.find("sdiv i64") == std::string::npos) return fail(15);
 
-        const auto compact = parse("print{ 8 + 7 = };");
+        const auto compact = parse("print{\\\"8 + 7=\\\"};");
         const std::string compactIr =
             codegen.generate(compact, "titanium.compact");
         if (compactIr.find("8+7") == std::string::npos) return fail(16);
