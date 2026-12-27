@@ -23,6 +23,8 @@ Titanium é uma linguagem de programação de sistemas em desenvolvimento. Seu c
 
 ## Sintaxe inicial
 
+> **Catálogo completo:** consulte [Catálogo de Sintaxe da Titanium](docs/SYNTAX-CATALOG.md) para a gramática, tokens, operadores, precedência, tipos, exemplos e recursos ainda não implementados.
+
 A sintaxe da Titanium usa instruções terminadas obrigatoriamente por ponto e vírgula. Espaços e tabulações fora de strings são ignorados pelo lexer; espaços dentro de strings são preservados.
 
 ### Exibir texto literal
