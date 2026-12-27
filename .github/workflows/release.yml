@@ -407,7 +407,7 @@ jobs:
         run: |
           set -euo pipefail
           sha256sum --check SHA256SUMS
-          test -s titanium-*-linux-x86_64.tar.gz
+          test -s release-input/titanium-*-linux-x86_64.tar.gz
           test -s titanium-oci-image.tar
 
       - name: Load and publish OCI package
@@ -445,5 +445,5 @@ jobs:
 
           Other platforms are not included until their own compatibility tests pass.
           EOF
-          gh release create "$VERSION" titanium-*-linux-x86_64.tar.gz SHA256SUMS \
+          gh release create "$VERSION" release-input/titanium-*-linux-x86_64.tar.gz SHA256SUMS \
             --title "Titanium $VERSION" --notes-file "$NOTES"
