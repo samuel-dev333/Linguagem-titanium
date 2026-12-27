@@ -1,0 +1,202 @@
+name: Titanium Release and Packages
+
+on:
+  push:
+    tags:
+      - "v1.26.*"
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: titanium-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-test-publish:
+    name: Build, test and publish Linux x86_64
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout tagged source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate tag and project version
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          PROJECT_VERSION="$(sed -nE 's/^project\(Titanium VERSION ([0-9.]+).*/\1/p' CMakeLists.txt)"
+          test -n "$TAG_VERSION"
+          test "$TAG_VERSION" = "$PROJECT_VERSION"
+          echo "Validated release version: $PROJECT_VERSION"
+
+      - name: Install build utilities
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ninja-build zstd curl ca-certificates clang lld patchelf
+
+      - name: Install stable CMake 4.5.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          CMAKE_VERSION=4.5.2
+          ARCHIVE="$RUNNER_TEMP/cmake-${CMAKE_VERSION}-linux-x86_64.tar.gz"
+          curl --fail --location --retry 3 \
+            "https://github.com/Kitware/CMake/releases/download/v${CMAKE_VERSION}/cmake-${CMAKE_VERSION}-linux-x86_64.tar.gz" \
+            --output "$ARCHIVE"
+          echo "0a00a79ae6bf9f829d9b88a9b1a770db7a5d6fc188cc18cdec698916ec9c257a  $ARCHIVE" | sha256sum --check -
+          sudo mkdir -p "/opt/cmake-${CMAKE_VERSION}"
+          sudo tar -xzf "$ARCHIVE" --strip-components=1 -C "/opt/cmake-${CMAKE_VERSION}"
+          echo "/opt/cmake-${CMAKE_VERSION}/bin" >> "$GITHUB_PATH"
+
+      - name: Verify CMake and Ninja
+        run: |
+          cmake --version
+          ninja --version
+          test "$(cmake --version | awk 'NR == 1 {print $3}')" = "4.5.2"
+          test "$(ninja --version)" = "1.13.2"
+
+      - name: Install official LLVM 23.1.8
+        shell: bash
+        run: |
+          set -euo pipefail
+          LLVM_VERSION=23.1.8
+          ARCHIVE="$RUNNER_TEMP/LLVM-${LLVM_VERSION}-Linux-X64.tar.zst"
+          curl --fail --location --retry 3 \
+            "https://github.com/llvm/llvm-project/releases/download/llvmorg-${LLVM_VERSION}/LLVM-${LLVM_VERSION}-Linux-X64.tar.zst" \
+            --output "$ARCHIVE"
+          sudo mkdir -p "/opt/llvm-${LLVM_VERSION}"
+          sudo tar --use-compress-program="zstd --long=31 -d" -xf "$ARCHIVE" \
+            --strip-components=1 -C "/opt/llvm-${LLVM_VERSION}"
+          echo "/opt/llvm-${LLVM_VERSION}/bin" >> "$GITHUB_PATH"
+          echo "LLVM_DIR=/opt/llvm-${LLVM_VERSION}/lib/cmake/llvm" >> "$GITHUB_ENV"
+
+      - name: Verify LLVM toolchain
+        run: |
+          test "$(llvm-config --version)" = "23.1.8"
+          test -f "$LLVM_DIR/LLVMConfig.cmake"
+          clang++ --version
+
+      - name: Build and test with Titanium Action
+        id: titanium
+        uses: samuel-dev333/action-titanium@01e31a7e04eb54fb7750e1ad51e99536aac623e5
+        with:
+          llvm-dir: ${{ env.LLVM_DIR }}
+          build-dir: build
+          build-type: Release
+          run-tests: "true"
+
+      - name: Verify compiler output
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./build/titc --version
+          ./build/titc check tests/teste.ti
+          ./build/titc build tests/teste.ti -o build/titanium-smoke
+          output="$(./build/titanium-smoke)"
+          expected="$(printf 'oi\n8+7=15')"
+          test "$output" = "$expected"
+
+      - name: Assemble portable Linux x86_64 bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist/titanium/bin dist/titanium/lib
+          install -m 0755 build/titc dist/titanium/bin/titc
+          cp LICENSE README.md dist/titanium/
+          cp tests/teste.ti dist/titanium/
+          ldd build/titc > "$RUNNER_TEMP/titc-ldd.txt"
+          python3 - "$RUNNER_TEMP/titc-ldd.txt" dist/titanium/lib <<'PY'
+          import pathlib
+          import re
+          import shutil
+          import sys
+
+          ldd_file = pathlib.Path(sys.argv[1])
+          destination = pathlib.Path(sys.argv[2])
+          system_libraries = {
+              "libc.so.6", "libm.so.6", "libpthread.so.0", "libdl.so.2",
+              "librt.so.1", "ld-linux-x86-64.so.2", "linux-vdso.so.1",
+          }
+          for line in ldd_file.read_text(encoding="utf-8").splitlines():
+              match = re.search(r"=>\s+(/[^\s]+)", line)
+              if not match:
+                  match = re.match(r"\s*(/[^\s]+)", line)
+              if not match:
+                  if "not found" in line:
+                      raise SystemExit(f"Unresolved dependency: {line}")
+                  continue
+              source = pathlib.Path(match.group(1))
+              if source.name in system_libraries or not source.exists():
+                  continue
+              target = destination / source.name
+              if not target.exists():
+                  shutil.copy2(source.resolve(), target)
+          PY
+          patchelf --set-rpath '$ORIGIN/../lib' dist/titanium/bin/titc
+          if ldd dist/titanium/bin/titc | grep -q 'not found'; then
+            echo "Unresolved bundled runtime dependency." >&2
+            exit 1
+          fi
+          LD_LIBRARY_PATH="$PWD/dist/titanium/lib" dist/titanium/bin/titc --version
+          LD_LIBRARY_PATH="$PWD/dist/titanium/lib" dist/titanium/bin/titc build dist/titanium/teste.ti -o dist/titanium/titanium-smoke
+          output="$(LD_LIBRARY_PATH="$PWD/dist/titanium/lib" dist/titanium/titanium-smoke)"
+          test "$output" = "$(printf 'oi\n8+7=15')"
+          rm dist/titanium/titanium-smoke
+          tar -C dist -czf "titanium-${GITHUB_REF_NAME#v}-linux-x86_64.tar.gz" titanium
+
+      - name: Build OCI image
+        env:
+          IMAGE: ghcr.io/${{ github.repository }}
+          VERSION: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          docker build --pull --label "org.opencontainers.image.version=$VERSION" -t "$IMAGE:$VERSION" -t "$IMAGE:latest" .
+
+      - name: Verify OCI image
+        env:
+          IMAGE: ghcr.io/${{ github.repository }}
+          VERSION: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          docker run --rm "$IMAGE:$VERSION" --version
+
+      - name: Login to GitHub Container Registry
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_USER: ${{ github.actor }}
+        run: |
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GH_USER" --password-stdin
+
+      - name: Publish GitHub Package (GHCR)
+        env:
+          IMAGE: ghcr.io/${{ github.repository }}
+          VERSION: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          docker push "$IMAGE:$VERSION"
+          docker push "$IMAGE:latest"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          NOTES="$RUNNER_TEMP/release-notes.md"
+          cat > "$NOTES" <<EOF
+          ## Titanium $VERSION
+
+          - Validated CMake/Ninja/LLVM build.
+          - CTest suite completed successfully.
+          - Native Linux x86_64 compiler smoke test passed.
+          - Downloadable Linux x86_64 bundle includes the compiler and collected LLVM runtime libraries.
+          - OCI package: `ghcr.io/${GITHUB_REPOSITORY,,}:$VERSION`.
+
+          Supported artifact in this release: Ubuntu 26.04 x86_64. Other platforms are not published by this workflow yet.
+          EOF
+          gh release create "$VERSION" "titanium-${VERSION#v}-linux-x86_64.tar.gz" \
+            --title "Titanium $VERSION" --notes-file "$NOTES"
