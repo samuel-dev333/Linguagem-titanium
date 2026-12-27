@@ -7,7 +7,7 @@ Titanium é uma linguagem de programação de sistemas em desenvolvimento. Seu c
 
 | Information | Status |
 |---|---|
-| Version | 1.26.4.1 |
+| Version | 1.26.5.1 |
 | Compiler implementation | C++17 |
 | Backend | LLVM 23.1.8 |
 | Build | CMake + Ninja |
@@ -111,17 +111,17 @@ Olá!
 - **Codegen (C++/LLVM):** constrói módulos LLVM, gera armazenamento e leituras de variáveis `i64` e emite chamadas de saída para texto e resultados matemáticos.
 - **Optimizer (C++/LLVM):** executa o pipeline padrão `default<O3>` do LLVM nos módulos usados para gerar executáveis nativos.
 - **Backend de máquina:** usa `CodeGenOptLevel::Aggressive` ao emitir objetos nativos.
-- **TargetMachine (C++/LLVM):** emite arquivos objeto e Assembly para o target nativo da máquina hospedeira.
-- **Linker (C++):** invoca Clang ou um driver C compatível para produzir o executável.
-- **titc:** oferece `check`, `emit-ir`, `emit-asm`, `build` e `--version`.
+- **TargetMachine (C++/LLVM):** seleciona triples LLVM, CPU e recursos e emite objetos/Assembly para targets disponíveis na distribuição LLVM.
+- **Linker (C++):** aceita driver explícito, sysroot e argumentos separados; descobre executáveis por configuração e PATH sem invocar shell.
+- **titc:** oferece `check`, `emit-ir`, `emit-asm`, `build`, `targets`, `--target`, `--cpu`, `--features`, `--sysroot` e `--linker`.
 
 O LLVM IR gerado contém uma função nativa `main` que chama a função C `puts`. A sintaxe Titanium não exige declarar `main`. No comando `build`, o módulo passa pelo pipeline LLVM `default<O3>` antes da emissão do objeto; o backend também recebe nível de otimização agressivo.
 
 ### Limites desta etapa
 
-- A geração de objetos e executáveis é para o **target nativo da máquina hospedeira**. No Termux, a saída pretendida é um executável ELF nativo para o ABI do próprio ambiente.
-- Cross-compilation para outro sistema ou ABI ainda não está implementada.
-- O linker externo precisa estar disponível no `PATH` (Clang, `cc` ou `gcc`).
+- Sem `--target`, a compilação usa o target nativo. Com `--target`, o LLVM emite objetos/Assembly para o triple escolhido, desde que o backend correspondente esteja incluído na instalação LLVM.
+- A linkedição cruzada exige um driver, sysroot, bibliotecas de sistema e runtime compatíveis com o destino. A presença de um alias ou a emissão de Assembly não certifica, por si só, um executável funcional.
+- Os dez aliases planejados e exemplos de configuração estão em [Cross-compilation](docs/CROSS-COMPILATION.md). Cada ABI só deve ser declarada validada depois de compilar, linkar e executar/testar o artefato em ambiente compatível.
 - Atribuição após declaração, tipos além de i64, funções, controle de fluxo e blocos por indentação ainda não estão implementados.
 - A AST e o Codegen já representam operações matemáticas como instruções LLVM. O pipeline O3 pode otimizar essas operações no caminho de geração de executáveis nativos; a saída `emit-ir` mostra o IR gerado antes da otimização.
 - LTO/ThinLTO não está habilitado; será integrado quando o linker e a configuração de targets oferecerem uma interface segura para isso.
@@ -245,7 +245,7 @@ Mostrar a versão:
 6. Expandir a AST tipada e a geração LLVM para f64, bool e string.
 7. Implementar variáveis locais em SSA, `alloca` no entry block e promoção `mem2reg`.
 8. Adicionar LTO/ThinLTO configurável e benchmarks comparativos com Clang `-O3`.
-9. Expandir targets e validar builds nativos em diferentes arquiteturas.
+9. Completar e certificar a matriz de dez destinos com toolchains, sysroots, linkedição e testes independentes.
 
 ## License
 

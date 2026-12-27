@@ -112,7 +112,7 @@ jobs:
 
       - name: Build and test with Titanium Action
         id: titanium_action
-        uses: samuel-dev333/action-titanium@76b1359195378b75444939f85e646d6c672cebaa
+        uses: samuel-dev333/action-titanium@dfab9bda8b38ee17b61d8864a7660f7a03933644
         env:
           CC: clang
           CXX: clang++
@@ -125,7 +125,7 @@ jobs:
       - name: Verify pinned Titanium Action version
         env:
           ACTION_VERSION: ${{ steps.titanium_action.outputs.action-version }}
-        run: test "$ACTION_VERSION" = "1.26.4.1"
+        run: test "$ACTION_VERSION" = "1.26.5.1"
 
       - name: Verify CLI and LLVM IR generation
         run: |
@@ -147,6 +147,27 @@ jobs:
           expected=$(printf 'oi\n8+7=15')
           test "$output" = "$expected"
           printf 'Native executable output:\n%s\n' "$output"
+
+      - name: Validate LLVM code generation for all ten target aliases
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/target-assembly
+          while IFS= read -r target; do
+            [[ -n "$target" ]] || continue
+            echo "Checking LLVM backend: $target"
+            ./build/titc emit-asm tests/teste.ti \
+              -o "build/target-assembly/$target.s" --target "$target"
+            test -s "build/target-assembly/$target.s"
+          done < <(./build/titc targets | awk '/^  [a-z].* ->/ {print $1}')
+
+      - name: Validate explicit Clang target and sysroot linker options
+        run: |
+          set -euo pipefail
+          ./build/titc build tests/teste.ti -o build/titanium-explicit-target \
+            --target linux-x86_64 --sysroot / --linker clang
+          test -x build/titanium-explicit-target
+          test "$(./build/titanium-explicit-target)" = "$(printf 'oi\n8+7=15')"
 
   update-readme:
     name: Update README dashboard

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(Titanium VERSION 1.26.4.1 LANGUAGES C CXX ASM)
+project(Titanium VERSION 1.26.5.1 LANGUAGES C CXX ASM)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -9,22 +9,47 @@ find_package(LLVM REQUIRED CONFIG)
 
 message(STATUS "Using LLVM ${LLVM_PACKAGE_VERSION}")
 message(STATUS "LLVMConfig.cmake: ${LLVM_DIR}")
+message(STATUS "LLVM targets built: ${LLVM_TARGETS_TO_BUILD}")
 
-# LLVM_DEFINITIONS already contains compiler -D flags.
 add_definitions(${LLVM_DEFINITIONS})
 
-llvm_map_components_to_libnames(TITANIUM_LLVM_LIBS
-    Core
-    Support
-    Analysis
-    TransformUtils
-    ScalarOpts
-    InstCombine
-    IPO
-    Vectorize
-    Passes
-    native
-)
+# A matriz oficial usa os backends X86, ARM e AArch64.
+# Uma instalação LLVM configurada com "all" é suportada também.
+if("${LLVM_TARGETS_TO_BUILD}" STREQUAL "all")
+    set(TITANIUM_LLVM_TARGET_INITIALIZERS_ALL ON)
+    llvm_map_components_to_libnames(TITANIUM_LLVM_LIBS all)
+else()
+    foreach(REQUIRED_TARGET IN ITEMS X86 ARM AArch64)
+        list(FIND LLVM_TARGETS_TO_BUILD "${REQUIRED_TARGET}" REQUIRED_TARGET_INDEX)
+        if(REQUIRED_TARGET_INDEX EQUAL -1)
+            message(FATAL_ERROR
+                "LLVM precisa incluir os backends X86, ARM e AArch64. "
+                "Ausente: ${REQUIRED_TARGET}. Reconfigure LLVM com "
+                "Defina LLVM_TARGETS_TO_BUILD para incluir X86, ARM e AArch64 (ou all).")
+        endif()
+    endforeach()
+
+    llvm_map_components_to_libnames(TITANIUM_LLVM_LIBS
+        Core
+        Support
+        Analysis
+        TransformUtils
+        ScalarOpts
+        InstCombine
+        IPO
+        Vectorize
+        Passes
+        Target
+        MC
+        MCParser
+        CodeGen
+        AsmPrinter
+        AsmParser
+        X86
+        ARM
+        AArch64
+    )
+endif()
 
 add_library(titanium_frontend
     src/api/CAPI.cpp
@@ -44,6 +69,9 @@ target_include_directories(titanium_frontend
 )
 
 target_link_libraries(titanium_frontend PUBLIC ${TITANIUM_LLVM_LIBS})
+if(TITANIUM_LLVM_TARGET_INITIALIZERS_ALL)
+    target_compile_definitions(titanium_frontend PRIVATE TITANIUM_LLVM_ALL_TARGETS)
+endif()
 target_compile_definitions(titanium_frontend PRIVATE TITANIUM_VERSION="${PROJECT_VERSION}")
 
 add_executable(titc src/main.cpp)
@@ -64,4 +92,8 @@ if(BUILD_TESTING)
     set_target_properties(titanium_c_api_tests PROPERTIES LINKER_LANGUAGE CXX)
     target_link_libraries(titanium_c_api_tests PRIVATE titanium_frontend)
     add_test(NAME titanium_c_api_tests COMMAND titanium_c_api_tests)
+
+    add_executable(titanium_target_tests tests/target_tests.cpp)
+    target_link_libraries(titanium_target_tests PRIVATE titanium_frontend)
+    add_test(NAME titanium_target_tests COMMAND titanium_target_tests)
 endif()

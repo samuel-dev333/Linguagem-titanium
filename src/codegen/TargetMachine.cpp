@@ -2,71 +2,157 @@
 
 #include <llvm/IR/LegacyPassManager.h>
 #include <llvm/IR/Module.h>
+#include <llvm/MC/TargetRegistry.h>
 #include <llvm/Support/CodeGen.h>
 #include <llvm/Support/FileSystem.h>
-#include <llvm/TargetParser/Host.h>
 #include <llvm/Support/TargetSelect.h>
 #include <llvm/Support/raw_ostream.h>
-#include <llvm/MC/TargetRegistry.h>
 #include <llvm/Target/TargetMachine.h>
+#include <llvm/TargetParser/Host.h>
 #include <llvm/TargetParser/Triple.h>
 
+#include <map>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <stdexcept>
 #include <string>
 
 namespace titanium {
-
 namespace {
 
-std::unique_ptr<llvm::TargetMachine> createNativeTargetMachine() {
-    if (llvm::InitializeNativeTarget()) {
-        throw std::runtime_error("LLVM: não foi possível inicializar o target nativo");
-    }
-    if (llvm::InitializeNativeTargetAsmPrinter()) {
-        throw std::runtime_error("LLVM: não foi possível inicializar o assembler printer nativo");
-    }
-    const llvm::Triple triple(llvm::sys::getDefaultTargetTriple());
+const std::map<std::string, std::string>& targetAliases() {
+    static const std::map<std::string, std::string> aliases = {
+        {"linux-x86", "i386-unknown-linux-gnu"},
+        {"linux-x86_64", "x86_64-unknown-linux-gnu"},
+        {"linux-arm64", "aarch64-unknown-linux-gnu"},
+        {"windows-x86", "i686-w64-windows-gnu"},
+        {"windows-x86_64", "x86_64-w64-windows-gnu"},
+        {"windows-arm64", "aarch64-w64-windows-gnu"},
+        {"android-arm64", "aarch64-linux-android21"},
+        {"android-armv7", "armv7a-linux-androideabi21"},
+        {"android-x86", "i686-linux-android21"},
+        {"android-x86_64", "x86_64-linux-android21"}
+    };
+    return aliases;
+}
+
+void initializeTargets() {
+    static std::once_flag initialized;
+    std::call_once(initialized, [] {
+#ifdef TITANIUM_LLVM_ALL_TARGETS
+        llvm::InitializeAllTargetInfos();
+        llvm::InitializeAllTargets();
+        llvm::InitializeAllTargetMCs();
+        llvm::InitializeAllAsmPrinters();
+        llvm::InitializeAllAsmParsers();
+#else
+        // A matriz Titanium usa os backends X86, ARM e AArch64.
+        LLVMInitializeX86TargetInfo();
+        LLVMInitializeX86Target();
+        LLVMInitializeX86TargetMC();
+        LLVMInitializeX86AsmPrinter();
+        LLVMInitializeX86AsmParser();
+
+        LLVMInitializeARMTargetInfo();
+        LLVMInitializeARMTarget();
+        LLVMInitializeARMTargetMC();
+        LLVMInitializeARMAsmPrinter();
+        LLVMInitializeARMAsmParser();
+
+        LLVMInitializeAArch64TargetInfo();
+        LLVMInitializeAArch64Target();
+        LLVMInitializeAArch64TargetMC();
+        LLVMInitializeAArch64AsmPrinter();
+        LLVMInitializeAArch64AsmParser();
+#endif
+    });
+}
+
+std::unique_ptr<llvm::TargetMachine> createTargetMachine(
+    llvm::Module& module, const TargetConfig& config) {
+    initializeTargets();
+
+    const std::string tripleText = config.triple.empty()
+        ? llvm::sys::getDefaultTargetTriple()
+        : TargetMachine::resolveTriple(config.triple);
+    const llvm::Triple triple(tripleText);
+
     std::string error;
     const llvm::Target* target = llvm::TargetRegistry::lookupTarget(triple, error);
-    if (target == nullptr) throw std::runtime_error("LLVM: target nativo indisponível: " + error);
+    if (target == nullptr) {
+        throw std::runtime_error(
+            "LLVM: target '" + tripleText + "' indisponível nesta instalação: " + error);
+    }
+
     llvm::TargetOptions options;
+    const std::string cpu = config.cpu.empty() ? "generic" : config.cpu;
     auto machine = std::unique_ptr<llvm::TargetMachine>(target->createTargetMachine(
-        triple, "generic", "", options,
-        std::optional<llvm::Reloc::Model>{llvm::Reloc::PIC_},
+        triple, cpu, config.features, options,
+        std::optional<llvm::Reloc::Model>{},
         std::nullopt, llvm::CodeGenOptLevel::Aggressive));
-    if (!machine) throw std::runtime_error("LLVM: não foi possível criar a máquina de destino");
+
+    if (!machine) {
+        throw std::runtime_error(
+            "LLVM: não foi possível criar TargetMachine para '" + tripleText + "'");
+    }
+
+    module.setTargetTriple(triple);
+    module.setDataLayout(machine->createDataLayout());
     return machine;
 }
 
-void emitNativeFile(llvm::Module& module, const std::string& path,
-                    llvm::CodeGenFileType type, const char* kind) {
-    auto machine = createNativeTargetMachine();
-    const llvm::Triple triple(llvm::sys::getDefaultTargetTriple());
-    module.setTargetTriple(triple);
-    module.setDataLayout(machine->createDataLayout());
+void emitFile(llvm::Module& module, const std::string& path,
+              llvm::CodeGenFileType type, const char* kind,
+              const TargetConfig& config) {
+    auto machine = createTargetMachine(module, config);
+
     std::error_code error;
     llvm::raw_fd_ostream output(path, error, llvm::sys::fs::OF_None);
-    if (error) throw std::runtime_error(std::string("Não foi possível criar ") + kind +
-                                        " '" + path + "': " + error.message());
+    if (error) {
+        throw std::runtime_error(std::string("Não foi possível criar ") + kind +
+                                 " '" + path + "': " + error.message());
+    }
+
     llvm::legacy::PassManager passes;
-    if (machine->addPassesToEmitFile(passes, output, nullptr, type))
+    if (machine->addPassesToEmitFile(passes, output, nullptr, type)) {
         throw std::runtime_error(std::string("LLVM: target não oferece emissão de ") + kind);
+    }
+
     passes.run(module);
     output.flush();
-    if (output.has_error())
-        throw std::runtime_error(std::string("LLVM: falha ao gravar ") + kind + " '" + path + "'");
+    if (output.has_error()) {
+        throw std::runtime_error(std::string("LLVM: falha ao gravar ") + kind +
+                                 " '" + path + "'");
+    }
 }
 
 } // namespace
 
-void TargetMachine::emitObject(llvm::Module& module, const std::string& outputPath) {
-    emitNativeFile(module, outputPath, llvm::CodeGenFileType::ObjectFile, "objeto");
+std::vector<std::string> TargetMachine::supportedTargets() {
+    std::vector<std::string> result;
+    result.reserve(targetAliases().size());
+    for (const auto& entry : targetAliases()) result.push_back(entry.first);
+    return result;
 }
 
-void TargetMachine::emitAssembly(llvm::Module& module, const std::string& outputPath) {
-    emitNativeFile(module, outputPath, llvm::CodeGenFileType::AssemblyFile, "Assembly");
+std::string TargetMachine::resolveTriple(const std::string& target) {
+    const auto found = targetAliases().find(target);
+    return found == targetAliases().end() ? target : found->second;
+}
+
+void TargetMachine::emitObject(llvm::Module& module,
+                               const std::string& outputPath,
+                               const TargetConfig& config) {
+    emitFile(module, outputPath, llvm::CodeGenFileType::ObjectFile,
+             "objeto", config);
+}
+
+void TargetMachine::emitAssembly(llvm::Module& module,
+                                 const std::string& outputPath,
+                                 const TargetConfig& config) {
+    emitFile(module, outputPath, llvm::CodeGenFileType::AssemblyFile,
+             "Assembly", config);
 }
 
 } // namespace titanium
