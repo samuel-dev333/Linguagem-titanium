@@ -61,6 +61,20 @@ Exit:
 (2+3)*4=20
 ```
 
+A Titanium também aceita a expressão como uma string dentro das chaves. Isso não altera a forma antiga: `print{"8+7="};` calcula, enquanto `print("8+7=");` imprime literalmente. O `;` continua obrigatório nas duas formas.
+
+```ti
+print{"8+7="};
+print("8+7=");
+```
+
+Saída:
+
+```text
+8+7=15
+8+7=
+```
+
 A precedência matemática é respeitada: multiplicação e divisão antes de adição e subtração; parênteses podem alterar a ordem. Nesta etapa, as expressões usam inteiros com sinal de 64 bits e divisão inteira. Literais fora do intervalo de `i64` e divisões por zero com divisor literal direto são rejeitados. Verificações de overflow aritmético e divisão por zero em tempo de execução ainda não estão implementadas.
 
 ### Variáveis e constantes (i64)
@@ -91,7 +105,7 @@ Olá!
 ## implementation status 
 
 - **Lexer (C++):** reconhece strings, identificadores, números inteiros, operadores aritméticos, delimitadores, comentários e quebras de linha.
-- **Parser (C++):** reconhece `print("texto");` e `print{expressão=};`; exige ponto e vírgula em todas as instruções.
+- **Parser (C++):** reconhece `print("texto");`, `print{expressão=};` e `print{"expressão="};`; exige ponto e vírgula em todas as instruções.
 - **Expressões matemáticas:** constrói uma árvore de expressões para operações inteiras `+`, `-`, `*`, `/`, sinais unários, parênteses e referências a variáveis; as operações são emitidas para LLVM IR.
 - **AST (C++):** representa instruções de texto, cálculos e declarações `let`/`const`, além dos nós de expressões literais, variáveis, unárias e binárias.
 - **Codegen (C++/LLVM):** constrói módulos LLVM, gera armazenamento e leituras de variáveis `i64` e emite chamadas de saída para texto e resultados matemáticos.
