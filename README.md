@@ -45,12 +45,12 @@ Olá, Titanium!
 
 ### Calcular e exibir uma expressão inteira
 
-Use chaves e finalize a expressão com `=`. A Titanium calcula a expressão e exibe a expressão compacta junto do resultado:
+Use chaves com uma string entre aspas duplas. A string deve terminar em `=`; o conteúdo anterior é analisado como expressão, calculado e exibido junto do resultado:
 
 ```ti
-print{8+7=};
-print{2+3*4=};
-print{(2+3)*4=};
+print{"8+7="};
+print{"2+3*4="};
+print{"(2+3)*4="};
 ```
 
 Exit:
@@ -61,7 +61,7 @@ Exit:
 (2+3)*4=20
 ```
 
-A Titanium também aceita a expressão como uma string dentro das chaves. Isso não altera a forma antiga: `print{"8+7="};` calcula, enquanto `print("8+7=");` imprime literalmente. O `;` continua obrigatório nas duas formas.
+**A forma com aspas duplas é obrigatória para cálculos.** `print{"8+7="};` calcula, enquanto `print("8+7=");` imprime literalmente. A forma sem aspas dentro das chaves foi removida.
 
 ```ti
 print{"8+7="};
@@ -84,7 +84,7 @@ Declare variáveis com `let` e constantes com `const`. Nesta etapa, ambas exigem
 ```ti
 let idade: i64 = 11;
 const limite: i64 = 100;
-print{idade+limite=};
+print{"idade+limite="};
 ```
 
 Saída: `idade+limite=111`. O compilador rejeita nomes não declarados, declarações duplicadas e tipos ainda não suportados. A atribuição após a declaração ainda não está implementada.
@@ -105,7 +105,7 @@ Olá!
 ## implementation status 
 
 - **Lexer (C++):** reconhece strings, identificadores, números inteiros, operadores aritméticos, delimitadores, comentários e quebras de linha.
-- **Parser (C++):** reconhece `print("texto");`, `print{expressão=};` e `print{"expressão="};`; exige ponto e vírgula em todas as instruções.
+- **Parser (C++):** reconhece `print("texto");`, `print{"expressão="};` e `print{"expressão="};`; exige ponto e vírgula em todas as instruções.
 - **Expressões matemáticas:** constrói uma árvore de expressões para operações inteiras `+`, `-`, `*`, `/`, sinais unários, parênteses e referências a variáveis; as operações são emitidas para LLVM IR.
 - **AST (C++):** representa instruções de texto, cálculos e declarações `let`/`const`, além dos nós de expressões literais, variáveis, unárias e binárias.
 - **Codegen (C++/LLVM):** constrói módulos LLVM, gera armazenamento e leituras de variáveis `i64` e emite chamadas de saída para texto e resultados matemáticos.
@@ -119,8 +119,8 @@ O LLVM IR gerado contém uma função nativa `main` que chama a função C `puts
 
 ### Limites desta etapa
 
-- A geração de objetos e executáveis é para o **target nativo da máquina hospedeira**.
-- Targets cruzados ainda não estão implementados.
+- A geração de objetos e executáveis é para o **target nativo da máquina hospedeira**. No Termux, a saída pretendida é um executável ELF nativo para o ABI do próprio ambiente.
+- Cross-compilation para outro sistema ou ABI ainda não está implementada.
 - O linker externo precisa estar disponível no `PATH` (Clang, `cc` ou `gcc`).
 - Atribuição após declaração, tipos além de i64, funções, controle de fluxo e blocos por indentação ainda não estão implementados.
 - A AST e o Codegen já representam operações matemáticas como instruções LLVM. O pipeline O3 pode otimizar essas operações no caminho de geração de executáveis nativos; a saída `emit-ir` mostra o IR gerado antes da otimização.
@@ -170,6 +170,26 @@ cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
 cmake --build build --parallel
 ctest --test-dir build --output-on-failure
 ```
+
+
+### Android com Termux (ELF nativo)
+
+O script `scripts/build-android-termux.sh` configura e compila o `titc` dentro do próprio Termux. O resultado é um executável ELF nativo para a arquitetura/ABI do Termux em execução — não é um APK.
+
+Instale as dependências no Termux:
+
+```sh
+pkg install clang cmake ninja llvm git
+```
+
+Depois, na raiz do repositório:
+
+```sh
+chmod +x scripts/build-android-termux.sh
+./scripts/build-android-termux.sh
+```
+
+O script configura o CMake com o LLVM fornecido pelo Termux, compila, executa os testes e tenta compilar e executar um pequeno programa Titanium. A compatibilidade só deve ser considerada confirmada depois que esse processo terminar com sucesso no dispositivo/ABI de destino.
 
 ## Comandos do compilador
 
