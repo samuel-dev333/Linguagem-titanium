@@ -75,11 +75,6 @@ std::unique_ptr<Statement> Parser::parsePrint() {
        source, std::move(expression));
   }
 
-  auto expression=parseExpression();
-  consume(TokenType::Equal,"Esperado '=' depois da expressão matemática");
-  consume(TokenType::RightBrace,"Esperado '}' depois do sinal '='");
-  auto source=expressionText(*expression);
-  return std::make_unique<MathPrintStatement>(source,std::move(expression));
  }
  error(peek(),"Esperado '(' para texto ou '{' para cálculo depois de print");
 }
