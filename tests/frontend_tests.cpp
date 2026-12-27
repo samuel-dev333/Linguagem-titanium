@@ -84,6 +84,27 @@ int main() {
         if (additionIr.find("add i64") == std::string::npos) return fail(12);
         if (additionIr.find("8+7") == std::string::npos) return fail(29);
 
+        // Quoted interpolation is additive: the legacy expression form remains valid.
+        const auto quotedAddition = parse("print{\\"8+7=\\"};");
+        if (quotedAddition.statements.size() != 1) return fail(40);
+        const std::string quotedAdditionIr =
+            codegen.generate(quotedAddition, "titanium.quoted.addition");
+        if (quotedAdditionIr.find("add i64") == std::string::npos) return fail(41);
+        if (quotedAdditionIr.find("8+7") == std::string::npos) return fail(42);
+
+        const auto literalMathText = parse("print(\\"8+7=\\");");
+        const std::string literalMathTextIr =
+            codegen.generate(literalMathText, "titanium.literal.math.text");
+        if (literalMathTextIr.find("8+7=") == std::string::npos) return fail(43);
+        if (literalMathTextIr.find("add i64") != std::string::npos) return fail(44);
+
+        const auto quotedVariable = parse(
+            "let base: i64 = 8; print{\\"base+7=\\"};");
+        const std::string quotedVariableIr =
+            codegen.generate(quotedVariable, "titanium.quoted.variable");
+        if (quotedVariableIr.find("load i64") == std::string::npos) return fail(45);
+        if (quotedVariableIr.find("base+7") == std::string::npos) return fail(46);
+
         const auto precedence = parse("print{2+3*4=};");
         const std::string precedenceIr =
             codegen.generate(precedence, "titanium.precedence");
@@ -111,6 +132,8 @@ int main() {
         if (!rejects("print{8+7};")) return fail(20);
         if (!rejects("print{8/0=};")) return fail(21);
         if (!rejects("print{8+};")) return fail(22);
+        if (!rejects("print{\\"8+7\\"};")) return fail(47);
+        if (!rejects("print{\\"8+\\"};")) return fail(48);
         if (!rejects("print;")) return fail(23);
         if (!rejects("print(\"texto sem fim);")) return fail(24);
         const auto variables = parse(
