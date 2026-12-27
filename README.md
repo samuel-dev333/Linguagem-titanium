@@ -105,7 +105,7 @@ Olá!
 ## implementation status 
 
 - **Lexer (C++):** reconhece strings, identificadores, números inteiros, operadores aritméticos, delimitadores, comentários e quebras de linha.
-- **Parser (C++):** reconhece `print("texto");`, `print{"expressão="};` e `print{"expressão="};`; exige ponto e vírgula em todas as instruções.
+- **Parser (C++):** reconhece `print("texto");` para texto literal e `print{"expressão="};` para cálculos; exige ponto e vírgula em todas as instruções.
 - **Expressões matemáticas:** constrói uma árvore de expressões para operações inteiras `+`, `-`, `*`, `/`, sinais unários, parênteses e referências a variáveis; as operações são emitidas para LLVM IR.
 - **AST (C++):** representa instruções de texto, cálculos e declarações `let`/`const`, além dos nós de expressões literais, variáveis, unárias e binárias.
 - **Codegen (C++/LLVM):** constrói módulos LLVM, gera armazenamento e leituras de variáveis `i64` e emite chamadas de saída para texto e resultados matemáticos.
@@ -179,7 +179,7 @@ O script `scripts/build-android-termux.sh` configura e compila o `titc` dentro d
 Instale as dependências no Termux:
 
 ```sh
-pkg install clang cmake ninja llvm git
+pkg install clang cmake ninja llvm binutils git
 ```
 
 Depois, na raiz do repositório:
