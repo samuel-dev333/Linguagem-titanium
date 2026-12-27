@@ -32,20 +32,20 @@ Strings são delimitadas por aspas duplas (`"`). Nesta versão, uma string não 
 ```ti
 print("Olá, mundo!");
 print("Texto com espaços preservados");
-print("Linha 1\\nLinha 2");
-print("Coluna 1\\tColuna 2");
-print("Aspas: \\"Titanium\\"");
-print("Barra invertida: \\\\");
+print("Linha 1\nLinha 2");
+print("Coluna 1\tColuna 2");
+print("Aspas: \"Titanium\"");
+print("Barra invertida: \\");
 ```
 
 Sequências de escape reconhecidas:
 
 | Sequência | Significado |
 |---|---|
-| `\\n` | Nova linha no texto emitido |
-| `\\t` | Tabulação |
-| `\\"` | Aspa dupla literal |
-| `\\\\` | Barra invertida literal |
+| `\n` | Nova linha no texto emitido |
+| `\t` | Tabulação |
+| `\"` | Aspa dupla literal |
+| `\\` | Barra invertida literal |
 
 Outras sequências de escape são rejeitadas. Strings não possuem interpolação nesta versão.
 
