@@ -7,18 +7,18 @@ Titanium é uma linguagem de programação de sistemas em desenvolvimento. Seu c
 
 | Information | Status |
 |---|---|
-| Version | 1.26.6.1 |
+| Version | 1.26.7.1 |
 | Compiler implementation | C++17 |
 | Backend | LLVM 23.1.8 |
 | Build | CMake + Ninja |
 | CI | [![Titanium CI](https://github.com/samuel-dev333/Linguagem-titanium/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/samuel-dev333/Linguagem-titanium/actions/workflows/build.yml) |
 | Default branch | main |
-| Latest commit | [63037e5](https://github.com/samuel-dev333/Linguagem-titanium/commit/63037e5) — feat(ci): add mandatory deep artifact security gate (2026-12-28) |
+| Latest commit | [f0229f8](https://github.com/samuel-dev333/Linguagem-titanium/commit/f0229f8) — fix(ci): install ELF inspection dependencies and bump version (2026-12-28) |
 | Dashboard date (Brasília) | 2026-12-28 |
-| Horário de Brasília (24 horas) | `10:52:06 (BRT)` |
-| Horário de Brasília (12 horas) | `10:52:06 AM (BRT)` |
+| Horário de Brasília (24 horas) | `10:54:42 (BRT)` |
+| Horário de Brasília (12 horas) | `10:54:42 AM (BRT)` |
 
-[Workflow run that updated this dashboard](https://github.com/samuel-dev333/Linguagem-titanium/actions/runs/52308894854).
+[Workflow run that updated this dashboard](https://github.com/samuel-dev333/Linguagem-titanium/actions/runs/52309040361).
 <!-- TITANIUM-DASHBOARD:END -->
 
 ## Sintaxe inicial
