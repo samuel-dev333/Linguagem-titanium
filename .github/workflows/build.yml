@@ -114,7 +114,7 @@ jobs:
 
       - name: Verify compiler version
         env:
-          PROJECT_VERSION: "1.26.12.1"
+          PROJECT_VERSION: "1.26.13.1"
         run: |
           set -euo pipefail
           test "$(./build/titc --version)" = "Titanium $PROJECT_VERSION"
@@ -563,8 +563,6 @@ jobs:
       artifact_name: titanium-release-candidate
       artifact_image_required: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v1.26.') }}
       enable_codeql: true
-      codeql_languages: cpp
-      codeql_build_mode: manual
       upstream_results: ${{ toJSON(needs) }}
       required_upstream_jobs: >-
         ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v1.26.') && 'compatibility,final-verification,artifact-integrity' ||
@@ -572,7 +570,6 @@ jobs:
             github.event_name == 'pull_request' && 'build-and-test' ||
             github.event_name == 'workflow_dispatch' && 'update-readme' ||
             '' }}
-      codeql_build_command: |
       codeql_languages: cpp
       codeql_build_mode: manual
       codeql_build_command: |
