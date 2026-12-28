@@ -97,7 +97,7 @@ jobs:
 
       - name: Build and test with Titanium Action
         id: titanium_action
-        uses: samuel-dev333/action-titanium@546972ca0ffb76fb6a3ff9201f812db5fe598bb3
+        uses: samuel-dev333/action-titanium@113146d733b896ccd86aa19f198141ff54d0d903
         env:
           CC: clang
           CXX: clang++
@@ -110,11 +110,11 @@ jobs:
       - name: Verify pinned Titanium Action version
         env:
           ACTION_VERSION: ${{ steps.titanium_action.outputs.action-version }}
-        run: test "$ACTION_VERSION" = "1.26.10.1"
+        run: test "$ACTION_VERSION" = "1.26.11.1"
 
       - name: Verify compiler version
         env:
-          PROJECT_VERSION: "1.26.17.1"
+          PROJECT_VERSION: "1.26.18.1"
         run: |
           set -euo pipefail
           test "$(./build/titc --version)" = "Titanium $PROJECT_VERSION"
@@ -449,7 +449,7 @@ jobs:
           clang++ --version
 
       - name: Compile Titanium and run CTest through ChatGPT Codex Action
-        uses: samuel-dev333/action-titanium@546972ca0ffb76fb6a3ff9201f812db5fe598bb3
+        uses: samuel-dev333/action-titanium@113146d733b896ccd86aa19f198141ff54d0d903
         env:
           CC: clang
           CXX: clang++
@@ -556,7 +556,7 @@ jobs:
       contents: read
       pull-requests: read
       security-events: write
-    uses: samuel-dev333/Workflow-Security/.github/workflows/security.yml@a7696e6b1029c6bf689d25f36142fc4c2f8a360c
+    uses: samuel-dev333/Workflow-Security/.github/workflows/security.yml@f737a446a156f10fdfe9c97482b5f4ccc35a9848
     with:
       scan_source: true
       scan_artifact: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v1.26.') }}
