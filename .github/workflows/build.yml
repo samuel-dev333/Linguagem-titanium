@@ -816,7 +816,8 @@ jobs:
             "compatibility:$COMPATIBILITY_RESULT" \
             "advanced-security:$SECURITY_RESULT" \
             "final-verification:$FINAL_RESULT" \
-            "artifact-inspection:$ARTIFACT_RESULT"; do
+            "artifact-integrity:$ARTIFACT_INTEGRITY_RESULT" \
+            "artifact-security:$ARTIFACT_SECURITY_RESULT"; do
             echo "$result"
             [[ "$result" == *:success ]] || failed=1
           done
