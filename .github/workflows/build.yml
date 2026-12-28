@@ -546,7 +546,7 @@ jobs:
       actions: read
       contents: read
       pull-requests: read
-    uses: samuel-dev333/Workflow-Security/.github/workflows/security.yml@f717443dee3dad57987e268bc7e05c7e7fa0a990
+    uses: samuel-dev333/Workflow-Security/.github/workflows/security.yml@6c41ebd87a6d6864a5bbea1e5bae7b82075505c7
     with:
       scan_source: true
       enable_codeql: true
@@ -780,7 +780,7 @@ jobs:
       actions: read
       contents: read
       pull-requests: read
-    uses: samuel-dev333/Workflow-Security/.github/workflows/security.yml@f717443dee3dad57987e268bc7e05c7e7fa0a990
+    uses: samuel-dev333/Workflow-Security/.github/workflows/security.yml@6c41ebd87a6d6864a5bbea1e5bae7b82075505c7
     with:
       scan_source: false
       scan_artifact: true
