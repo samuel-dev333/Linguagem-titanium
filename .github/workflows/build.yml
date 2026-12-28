@@ -293,7 +293,7 @@ jobs:
               | Compiler implementation | C++17 |
               | Backend | LLVM 23.1.8 |
               | Build | CMake + Ninja |
-              | CI | [![Titanium CI](https://github.com/{repository}/actions/workflows/titanium.yml/badge.svg?branch=main)](https://github.com/{repository}/actions/workflows/titanium.yml) |
+              | CI | [![Titanium CI](https://github.com/{repository}/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/{repository}/actions/workflows/build.yml) |
               | Default branch | main |
               | Latest commit | [{commit}](https://github.com/{repository}/commit/{commit}) — {commit_subject} ({commit_date}) |
               | Dashboard date (Brasília) | {dashboard_date} |
