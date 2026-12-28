@@ -97,7 +97,7 @@ jobs:
 
       - name: Build and test with Titanium Action
         id: titanium_action
-        uses: samuel-dev333/action-titanium@0dc35d7cf5732e65b86e309c57b363f0dd30d263
+        uses: samuel-dev333/action-titanium@546972ca0ffb76fb6a3ff9201f812db5fe598bb3
         env:
           CC: clang
           CXX: clang++
@@ -110,11 +110,11 @@ jobs:
       - name: Verify pinned Titanium Action version
         env:
           ACTION_VERSION: ${{ steps.titanium_action.outputs.action-version }}
-        run: test "$ACTION_VERSION" = "1.26.9.1"
+        run: test "$ACTION_VERSION" = "1.26.10.1"
 
       - name: Verify compiler version
         env:
-          PROJECT_VERSION: "1.26.15.1"
+          PROJECT_VERSION: "1.26.16.1"
         run: |
           set -euo pipefail
           test "$(./build/titc --version)" = "Titanium $PROJECT_VERSION"
@@ -449,7 +449,7 @@ jobs:
           clang++ --version
 
       - name: Compile Titanium and run CTest through ChatGPT Codex Action
-        uses: samuel-dev333/action-titanium@0dc35d7cf5732e65b86e309c57b363f0dd30d263
+        uses: samuel-dev333/action-titanium@546972ca0ffb76fb6a3ff9201f812db5fe598bb3
         env:
           CC: clang
           CXX: clang++
@@ -556,7 +556,7 @@ jobs:
       contents: read
       pull-requests: read
       security-events: write
-    uses: samuel-dev333/Workflow-Security/.github/workflows/security.yml@e35f59f18c01f24ea6c9ca3a6266c68d03ab129e
+    uses: samuel-dev333/Workflow-Security/.github/workflows/security.yml@a7696e6b1029c6bf689d25f36142fc4c2f8a360c
     with:
       scan_source: true
       scan_artifact: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v1.26.') }}
@@ -565,11 +565,11 @@ jobs:
       enable_codeql: true
       upstream_results: ${{ toJSON(needs) }}
       required_upstream_jobs: >-
-        ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v1.26.') && 'compatibility,final-verification,artifact-integrity' ||
-            github.event_name == 'push' && github.ref == 'refs/heads/main' && 'build-and-test,update-readme' ||
-            github.event_name == 'pull_request' && 'build-and-test' ||
-            github.event_name == 'workflow_dispatch' && 'update-readme' ||
-            '' }}
+        ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v1.26.') && '{"compatibility":"1 - Compatibility and native build tests","final-verification":"3 - Final artifact and package verification","artifact-integrity":"4 - Deep artifact integrity and runtime verification"}' ||
+            github.event_name == 'push' && github.ref == 'refs/heads/main' && '{"build-and-test":"Build and test","update-readme":"Update README dashboard"}' ||
+            github.event_name == 'pull_request' && '{"build-and-test":"Build and test"}' ||
+            github.event_name == 'workflow_dispatch' && '{"update-readme":"Update README dashboard"}' ||
+            '{}' }}
       codeql_languages: cpp
       codeql_build_mode: manual
       codeql_build_command: |
