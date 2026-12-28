@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(Titanium VERSION 1.26.8.1 LANGUAGES C CXX ASM)
+project(Titanium VERSION 1.26.9.1 LANGUAGES C CXX ASM)
 
 include(GNUInstallDirs)
 
