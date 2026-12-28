@@ -123,24 +123,24 @@ Ajuste o host-tag e o caminho conforme o sistema onde o NDK foi instalado. O ní
 
 Para produzir executáveis destinados a ambientes Termux atuais, use API 24 ou superior e o driver NDK correspondente ao mesmo nível. Exemplo para ARMv7:
 
-\`\`\`sh
+```sh
 NDK_TOOLCHAIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64"
 titc build programa.ti -o dist/programa-termux-armv7 \
   --target armv7a-linux-androideabi24 \
   --sysroot "$NDK_TOOLCHAIN/sysroot" \
   --linker "$NDK_TOOLCHAIN/bin/armv7a-linux-androideabi24-clang"
-\`\`\`
+```
 
-Para ARM64, use \`aarch64-linux-android24\` e \`aarch64-linux-android24-clang\`. A execução deve ocorrer no Termux de uma ABI compatível. A compilação nativa dentro do próprio Termux é mais simples e está automatizada em \`scripts/build-android-termux.sh\`.
+Para ARM64, use `aarch64-linux-android24` e `aarch64-linux-android24-clang`. A execução deve ocorrer no Termux de uma ABI compatível. A compilação nativa dentro do próprio Termux é mais simples e está automatizada em `scripts/build-android-termux.sh`.
 
 ### Termux nativo
 
-No próprio Termux, o compilador usa a toolchain Clang/LLVM instalada no ambiente e o triple Android nativo informado por \`llvm-config --host-target\`. Não é necessário fornecer um NDK externo nem um sysroot manual para esse build nativo:
+No próprio Termux, o compilador usa a toolchain Clang/LLVM instalada no ambiente e o triple Android nativo informado por `llvm-config --host-target`. Não é necessário fornecer um NDK externo nem um sysroot manual para esse build nativo:
 
-\`\`\`sh
+```sh
 pkg install clang cmake ninja llvm binutils git
 ./scripts/build-android-termux.sh
-\`\`\`
+```
 
 O script compila o Titanium, executa CTest, gera um executável ELF PIE com Bionic, confere classe, arquitetura e interpretador dinâmico Android e executa o programa no próprio dispositivo. O resultado é um executável ELF para Termux, não um APK.
 
