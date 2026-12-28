@@ -113,7 +113,8 @@ Olá!
 - **Optimizer (C++/LLVM):** executa o pipeline padrão `default<O3>` do LLVM nos módulos usados para gerar executáveis nativos.
 - **Backend de máquina:** usa `CodeGenOptLevel::Aggressive` ao emitir objetos nativos.
 - **TargetMachine (C++/LLVM):** seleciona triples LLVM, CPU e recursos e emite objetos/Assembly para targets disponíveis na distribuição LLVM.
-- **Linker (C++):** aceita driver explícito, sysroot e argumentos separados; descobre executáveis por configuração e PATH sem invocar shell.
+- **Linker (C++):** aceita driver explícito, sysroot e argumentos separados; descobre executáveis por configuração e PATH sem invocar shell. Para targets Android, exige executáveis PIE.
+- **ELF Android:** o backend emite objetos PIC para ARM64, ARMv7, x86 e x86_64; os testes verificam o cabeçalho ELF. A linkedição com NDK e a execução nativa no Termux são verificadas separadamente.
 - **titc:** oferece `check`, `emit-ir`, `emit-asm`, `build`, `targets`, `--target`, `--cpu`, `--features`, `--sysroot` e `--linker`, além da resolução automática de imports `.ti`.
 
 O LLVM IR gerado contém uma função nativa `main` que chama a função C `puts`. A sintaxe Titanium não exige declarar `main`. No comando `build`, o módulo passa pelo pipeline LLVM `default<O3>` antes da emissão do objeto; o backend também recebe nível de otimização agressivo.
@@ -175,7 +176,7 @@ ctest --test-dir build --output-on-failure
 
 ### Android com Termux (ELF nativo)
 
-O script `scripts/build-android-termux.sh` configura e compila o `titc` dentro do próprio Termux. O resultado é um executável ELF nativo para a arquitetura/ABI do Termux em execução — não é um APK.
+O script `scripts/build-android-termux.sh` configura e compila o `titc` dentro do próprio Termux. O resultado é um executável ELF PIE nativo para a arquitetura/ABI do Termux em execução, vinculado à Bionic — não é um APK. O script confere a classe ELF, a máquina, o interpretador dinâmico `/system/bin/linker` ou `/system/bin/linker64` e executa o programa gerado.
 
 Instale as dependências no Termux:
 

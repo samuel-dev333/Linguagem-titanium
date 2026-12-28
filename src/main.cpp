@@ -10,8 +10,10 @@
 #include <llvm/IR/Module.h>
 #include <llvm/Support/FileSystem.h>
 #include <llvm/Support/raw_ostream.h>
+#include <llvm/TargetParser/Host.h>
 #include <llvm/TargetParser/Triple.h>
 
+#include <algorithm>
 #include <exception>
 #include <filesystem>
 #include <fstream>
@@ -144,7 +146,25 @@ int buildTarget(const titanium::Program& program, const std::string& moduleName,
     if (!prepareOutputDirectory(outputPath)) return 2;
     const std::string resolvedTriple = target.triple.empty()
         ? std::string{} : titanium::TargetMachine::resolveTriple(target.triple);
+    const std::string effectiveTriple = resolvedTriple.empty()
+        ? llvm::sys::getDefaultTargetTriple() : resolvedTriple;
+    const llvm::Triple effectiveTarget(effectiveTriple);
     if (linker.targetTriple.empty()) linker.targetTriple = resolvedTriple;
+
+    // Android executables must be position-independent (PIE), including
+    // native builds inside Termux where the host triple is selected implicitly.
+    if (effectiveTarget.getOS() == llvm::Triple::Android) {
+        const auto noPie = std::find(
+            linker.arguments.begin(), linker.arguments.end(), "-no-pie");
+        if (noPie != linker.arguments.end()) {
+            std::cerr << "Erro: executáveis Android precisam ser PIE; "
+                         "--linker-arg -no-pie não é permitido.\n";
+            return 2;
+        }
+        const auto pie = std::find(
+            linker.arguments.begin(), linker.arguments.end(), "-pie");
+        if (pie == linker.arguments.end()) linker.arguments.push_back("-pie");
+    }
 
     std::filesystem::path objectPath = outputPath;
     bool windowsObject = isWindowsTarget(resolvedTriple);

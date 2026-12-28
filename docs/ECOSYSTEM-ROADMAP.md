@@ -4,6 +4,11 @@ Este documento registra o escopo completo do ecossistema Titanium e distingue re
 
 ## Implementado nesta etapa
 
+- [x] Emissão de objetos ELF Android para ARM64, ARMv7, x86 e x86_64 pelo backend LLVM.
+- [x] Modelo de relocação PIC para targets Android e geração de executáveis PIE.
+- [x] Testes CTest que verificam magic, classe ELF, endianness e máquina dos objetos Android.
+- [x] Script de build nativo Termux que valida o interpretador Bionic e executa o ELF gerado.
+
 - [x] Importação de módulos `.ti` no início dos arquivos.
 - [x] Resolução relativa ao arquivo importador.
 - [x] Resolução da biblioteca padrão instalada, do diretório de origem ou de `TITANIUM_STDLIB_DIR`.

@@ -90,7 +90,9 @@ std::unique_ptr<llvm::TargetMachine> createTargetMachine(
     // Linux e Android normalmente produzem executáveis PIE. Gerar objetos PIC
     // evita relocations absolutas incompatíveis com o linker padrão desses hosts.
     std::optional<llvm::Reloc::Model> relocationModel;
-    if (triple.isOSLinux()) relocationModel = llvm::Reloc::PIC_;
+    if (triple.isOSLinux() || triple.getOS() == llvm::Triple::Android) {
+        relocationModel = llvm::Reloc::PIC_;
+    }
 
     auto machine = std::unique_ptr<llvm::TargetMachine>(target->createTargetMachine(
         triple, cpu, config.features, options, relocationModel,

@@ -112,7 +112,7 @@ jobs:
 
       - name: Build and test with Titanium Action
         id: titanium_action
-        uses: samuel-dev333/action-titanium@dfab9bda8b38ee17b61d8864a7660f7a03933644
+        uses: samuel-dev333/action-titanium@71f5545d09105cf2bd32eb3650e73fc102c0f80d
         env:
           CC: clang
           CXX: clang++
@@ -160,6 +160,55 @@ jobs:
               -o "build/target-assembly/$target.s" --target "$target"
             test -s "build/target-assembly/$target.s"
           done < <(./build/titc targets | awk '/^  [a-z].* ->/ {print $1}')
+
+      - name: Set up Android SDK tools
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+
+      - name: Install stable Android NDK 28.2.13676358
+        shell: bash
+        run: |
+          set -euo pipefail
+          LICENSE_ANSWERS="$(printf 'y\n%.0s' {1..100})"
+          sdkmanager --licenses <<< "$LICENSE_ANSWERS" >/dev/null
+          sdkmanager --install "ndk;28.2.13676358"
+          ANDROID_NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358"
+          test -x "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
+          echo "ANDROID_NDK_HOME=$ANDROID_NDK_HOME" >> "$GITHUB_ENV"
+
+      - name: Cross-link and validate Android PIE ELF for all four ABIs
+        shell: bash
+        run: |
+          set -euo pipefail
+          NDK_BIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          NDK_SYSROOT="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/sysroot"
+          LLVM_READELF="$NDK_BIN/llvm-readelf"
+          mkdir -p build/android
+
+          while IFS='|' read -r abi triple driver expected_class expected_machine interpreter; do
+            echo "Building Android ELF: $abi ($triple)"
+            output="build/android/$abi/titanium-smoke"
+            mkdir -p "$(dirname "$output")"
+            ./build/titc build tests/teste.ti -o "$output" \
+              --target "$triple" \
+              --sysroot "$NDK_SYSROOT" \
+              --linker "$NDK_BIN/$driver"
+
+            header="$("$LLVM_READELF" -h "$output")"
+            printf '%s\n' "$header" | grep -E 'Class:|Type:|Machine:'
+            grep -Fq "Class: $expected_class" <<< "$header"
+            grep -Fq "Machine: $expected_machine" <<< "$header"
+            grep -Eq 'Type:[[:space:]]+DYN' <<< "$header"
+
+            program_headers="$("$LLVM_READELF" -l "$output")"
+            grep -Fq "Requesting program interpreter: $interpreter" <<< "$program_headers"
+            "$LLVM_READELF" -d "$output" | grep -Fq 'libc.so'
+            test -s "$output"
+          done <<'ANDROID_ABIS'
+          arm64-v8a|aarch64-linux-android24|aarch64-linux-android24-clang|ELF64|AArch64|/system/bin/linker64
+          armeabi-v7a|armv7a-linux-androideabi24|armv7a-linux-androideabi24-clang|ELF32|ARM|/system/bin/linker
+          x86|i686-linux-android24|i686-linux-android24-clang|ELF32|Intel 80386|/system/bin/linker
+          x86_64|x86_64-linux-android24|x86_64-linux-android24-clang|ELF64|Advanced Micro Devices X86-64|/system/bin/linker64
+          ANDROID_ABIS
 
       - name: Validate explicit Clang target and sysroot linker options
         run: |

@@ -22,6 +22,29 @@ case "$HOST_TARGET" in
         ;;
 esac
 
+case "$HOST_TARGET" in
+    aarch64*|arm64*)
+        EXPECTED_ELF_CLASS="ELF64"
+        EXPECTED_ELF_MACHINE="AArch64"
+        ;;
+    arm*|thumb*)
+        EXPECTED_ELF_CLASS="ELF32"
+        EXPECTED_ELF_MACHINE="ARM"
+        ;;
+    x86_64*)
+        EXPECTED_ELF_CLASS="ELF64"
+        EXPECTED_ELF_MACHINE="Advanced Micro Devices X86-64"
+        ;;
+    i?86*)
+        EXPECTED_ELF_CLASS="ELF32"
+        EXPECTED_ELF_MACHINE="Intel 80386"
+        ;;
+    *)
+        printf 'Erro: arquitetura Android não reconhecida: %s\n' "$HOST_TARGET" >&2
+        exit 1
+        ;;
+esac
+
 ELF_READER=""
 if command -v llvm-readelf >/dev/null 2>&1; then
     ELF_READER="$(command -v llvm-readelf)"
@@ -51,7 +74,27 @@ ctest --test-dir "$BUILD_DIR" --output-on-failure
 "$BUILD_DIR/titc" check "$ROOT_DIR/tests/teste.ti"
 "$BUILD_DIR/titc" build "$ROOT_DIR/tests/teste.ti" -o "$BUILD_DIR/titanium-termux-smoke"
 
-"$ELF_READER" -h "$BUILD_DIR/titanium-termux-smoke" | grep -E 'Class:|Machine:|Type:'
+ELF_HEADER="$("$ELF_READER" -h "$BUILD_DIR/titanium-termux-smoke")"
+printf '%s\n' "$ELF_HEADER" | grep -E 'Class:|Machine:|Type:'
+
+if ! grep -Fq "Class: $EXPECTED_ELF_CLASS" <<< "$ELF_HEADER"; then
+    printf 'Erro: classe ELF incorreta para %s.\n' "$HOST_TARGET" >&2
+    exit 1
+fi
+if ! grep -Fq "Machine: $EXPECTED_ELF_MACHINE" <<< "$ELF_HEADER"; then
+    printf 'Erro: arquitetura ELF incorreta para %s.\n' "$HOST_TARGET" >&2
+    exit 1
+fi
+if ! grep -Eq 'Type:[[:space:]]+DYN' <<< "$ELF_HEADER"; then
+    printf 'Erro: o executável Android não foi gerado como PIE (ELF DYN).\n' >&2
+    exit 1
+fi
+
+PROGRAM_HEADERS="$("$ELF_READER" -l "$BUILD_DIR/titanium-termux-smoke")"
+if ! grep -Eq 'Requesting program interpreter: /system/bin/linker(64)?' <<< "$PROGRAM_HEADERS"; then
+    printf 'Erro: interpretador dinâmico Bionic do Android não encontrado.\n' >&2
+    exit 1
+fi
 
 actual_output="$("$BUILD_DIR/titanium-termux-smoke")"
 expected_output="$(printf 'oi\n8+7=15')"
@@ -60,4 +103,4 @@ if [[ "$actual_output" != "$expected_output" ]]; then
     exit 1
 fi
 
-printf 'Build Termux concluído; executável ELF nativo gerado em: %s\n' "$BUILD_DIR/titanium-termux-smoke"
+printf 'Build Termux concluído; ELF PIE nativo validado e executado em: %s\n' "$BUILD_DIR/titanium-termux-smoke"

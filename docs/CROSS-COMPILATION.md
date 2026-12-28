@@ -121,6 +121,29 @@ titc build programa.ti -o dist/programa-android-arm64 \
 
 Ajuste o host-tag e o caminho conforme o sistema onde o NDK foi instalado. O nível de API usado no triple acima é 21; escolha um nível compatível com o mínimo de Android definido pelo aplicativo.
 
+Para produzir executáveis destinados a ambientes Termux atuais, use API 24 ou superior e o driver NDK correspondente ao mesmo nível. Exemplo para ARMv7:
+
+\`\`\`sh
+NDK_TOOLCHAIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64"
+titc build programa.ti -o dist/programa-termux-armv7 \
+  --target armv7a-linux-androideabi24 \
+  --sysroot "$NDK_TOOLCHAIN/sysroot" \
+  --linker "$NDK_TOOLCHAIN/bin/armv7a-linux-androideabi24-clang"
+\`\`\`
+
+Para ARM64, use \`aarch64-linux-android24\` e \`aarch64-linux-android24-clang\`. A execução deve ocorrer no Termux de uma ABI compatível. A compilação nativa dentro do próprio Termux é mais simples e está automatizada em \`scripts/build-android-termux.sh\`.
+
+### Termux nativo
+
+No próprio Termux, o compilador usa a toolchain Clang/LLVM instalada no ambiente e o triple Android nativo informado por \`llvm-config --host-target\`. Não é necessário fornecer um NDK externo nem um sysroot manual para esse build nativo:
+
+\`\`\`sh
+pkg install clang cmake ninja llvm binutils git
+./scripts/build-android-termux.sh
+\`\`\`
+
+O script compila o Titanium, executa CTest, gera um executável ELF PIE com Bionic, confere classe, arquitetura e interpretador dinâmico Android e executa o programa no próprio dispositivo. O resultado é um executável ELF para Termux, não um APK.
+
 ## Backends LLVM necessários
 
 Os dez aliases usam os backends LLVM X86, ARM e AArch64. O CMake exige esses três backends e liga seus componentes de CodeGen, MC, Assembly e descritores. Configure LLVM com `-DLLVM_TARGETS_TO_BUILD="X86;ARM;AArch64"` (ou `all`). Se algum backend não estiver presente, a configuração do Titanium falha explicitamente antes da compilação.
