@@ -564,14 +564,17 @@ jobs:
         echo "0a00a79ae6bf9f829d9b88a9b1a770db7a5d6fc188cc18cdec698916ec9c257a  $CMAKE_ARCHIVE" | sha256sum --check -
         sudo mkdir -p "/opt/cmake-$CMAKE_VERSION"
         sudo tar -xzf "$CMAKE_ARCHIVE" --strip-components=1 -C "/opt/cmake-$CMAKE_VERSION"
+        export PATH="/opt/cmake-$CMAKE_VERSION/bin:$PATH"
         echo "/opt/cmake-$CMAKE_VERSION/bin" >> "$GITHUB_PATH"
         LLVM_VERSION=23.1.8
         LLVM_ARCHIVE="$RUNNER_TEMP/LLVM-$LLVM_VERSION-Linux-X64.tar.zst"
         curl --fail --location --retry 3 "https://github.com/llvm/llvm-project/releases/download/llvmorg-$LLVM_VERSION/LLVM-$LLVM_VERSION-Linux-X64.tar.zst" --output "$LLVM_ARCHIVE"
         sudo mkdir -p "/opt/llvm-$LLVM_VERSION"
         sudo tar --use-compress-program="zstd --long=31 -d" -xf "$LLVM_ARCHIVE" --strip-components=1 -C "/opt/llvm-$LLVM_VERSION"
+        export PATH="/opt/llvm-$LLVM_VERSION/bin:$PATH"
+        export LLVM_DIR="/opt/llvm-$LLVM_VERSION/lib/cmake/llvm"
         echo "/opt/llvm-$LLVM_VERSION/bin" >> "$GITHUB_PATH"
-        echo "LLVM_DIR=/opt/llvm-$LLVM_VERSION/lib/cmake/llvm" >> "$GITHUB_ENV"
+        echo "LLVM_DIR=$LLVM_DIR" >> "$GITHUB_ENV"
         test "$(llvm-config --version)" = "$LLVM_VERSION"
         test "$(cmake --version | awk 'NR == 1 {print $3}')" = "$CMAKE_VERSION"
         test "$(ninja --version)" = "1.13.2"
