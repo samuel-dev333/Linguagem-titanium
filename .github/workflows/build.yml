@@ -35,24 +35,6 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Cache LLVM 23.1.8 archive
-        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          lookup-only: ${{ github.event_name == 'pull_request' }}
-          path: ~/.cache/titanium/llvm-23.1.8
-          key: ${{ runner.os }}-${{ runner.arch }}-llvm-23.1.8
-
-      - name: Cache CMake and Ninja build outputs
-        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          lookup-only: ${{ github.event_name == 'pull_request' }}
-          path: build
-          key: ${{ runner.os }}-${{ runner.arch }}-cmake-ninja-llvm-23.1.8-${{ hashFiles('CMakeLists.txt', 'src/**', 'include/**', 'tests/**') }}
-          restore-keys: |
-            ${{ runner.os }}-${{ runner.arch }}-cmake-ninja-llvm-23.1.8-
-
       - name: Install build utilities
         run: |
           sudo apt-get update
@@ -197,8 +179,8 @@ jobs:
 
             header="$("$LLVM_READELF" -h "$output")"
             printf '%s\n' "$header" | grep -E 'Class:|Type:|Machine:'
-            grep -Fq "Class: $expected_class" <<< "$header"
-            grep -Fq "Machine: $expected_machine" <<< "$header"
+            grep -Eq "Class:[[:space:]]+$expected_class" <<< "$header"
+            grep -Eq "Machine:[[:space:]]+$expected_machine" <<< "$header"
             grep -Eq 'Type:[[:space:]]+DYN' <<< "$header"
 
             program_headers="$("$LLVM_READELF" -l "$output")"
@@ -594,24 +576,6 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
-      - name: Cache LLVM 23.1.8 archive
-        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          lookup-only: ${{ github.event_name == 'pull_request' }}
-          path: ~/.cache/titanium/llvm-23.1.8
-          key: ${{ runner.os }}-${{ runner.arch }}-llvm-23.1.8
-
-      - name: Cache CodeQL CMake and Ninja build outputs
-        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          lookup-only: ${{ github.event_name == 'pull_request' }}
-          path: build-codeql
-          key: ${{ runner.os }}-${{ runner.arch }}-codeql-cmake-ninja-llvm-23.1.8-${{ hashFiles('CMakeLists.txt', 'src/**', 'include/**', 'tests/**') }}
-          restore-keys: |
-            ${{ runner.os }}-${{ runner.arch }}-codeql-cmake-ninja-llvm-23.1.8-
 
       - name: Install build utilities
         run: |
