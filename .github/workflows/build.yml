@@ -114,7 +114,7 @@ jobs:
 
       - name: Verify compiler version
         env:
-          PROJECT_VERSION: "1.26.9.1"
+          PROJECT_VERSION: "1.26.10.1"
         run: |
           set -euo pipefail
           test "$(./build/titc --version)" = "Titanium $PROJECT_VERSION"
@@ -449,7 +449,7 @@ jobs:
           clang++ --version
 
       - name: Compile Titanium and run CTest through ChatGPT Codex Action
-        uses: samuel-dev333/action-titanium@76b1359195378b75444939f85e646d6c672cebaa
+        uses: samuel-dev333/action-titanium@fc03ca4f99e382ae21589aea3f246e59e58d052a
         env:
           CC: clang
           CXX: clang++
