@@ -139,6 +139,11 @@ bool isWindowsTarget(const std::string& triple) {
            triple.find("mingw") != std::string::npos;
 }
 
+bool isAndroidTarget(const std::string& triple) {
+    return triple.find("android") != std::string::npos ||
+           triple.find("androideabi") != std::string::npos;
+}
+
 int buildTarget(const titanium::Program& program, const std::string& moduleName,
                 const std::filesystem::path& outputPath,
                 const titanium::TargetConfig& target,
@@ -153,7 +158,8 @@ int buildTarget(const titanium::Program& program, const std::string& moduleName,
 
     // Android executables must be position-independent (PIE), including
     // native builds inside Termux where the host triple is selected implicitly.
-    if (effectiveTarget.getOS() == llvm::Triple::Android) {
+    if (effectiveTarget.getOS() == llvm::Triple::Android ||
+        isAndroidTarget(effectiveTriple)) {
         const auto noPie = std::find(
             linker.arguments.begin(), linker.arguments.end(), "-no-pie");
         if (noPie != linker.arguments.end()) {
