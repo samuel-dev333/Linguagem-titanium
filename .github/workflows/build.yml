@@ -110,11 +110,11 @@ jobs:
       - name: Verify pinned Titanium Action version
         env:
           ACTION_VERSION: ${{ steps.titanium_action.outputs.action-version }}
-        run: test "$ACTION_VERSION" = "1.26.6.1"
+        run: test "$ACTION_VERSION" = "1.26.8.1"
 
       - name: Verify compiler version
         env:
-          PROJECT_VERSION: "1.26.13.1"
+          PROJECT_VERSION: "1.26.14.1"
         run: |
           set -euo pipefail
           test "$(./build/titc --version)" = "Titanium $PROJECT_VERSION"
