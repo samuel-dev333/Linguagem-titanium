@@ -148,7 +148,8 @@ llvm::Value* LLVMOptimizer::createLikely(
     auto* expect = llvm::Intrinsic::getDeclaration(
         block->getModule(), llvm::Intrinsic::expect, {condition->getType()});
     return builder.CreateCall(
-        expect, {condition, llvm::ConstantInt::getTrue(condition->getContext())},
+        expect->getFunctionType(), expect,
+        {condition, llvm::ConstantInt::getTrue(condition->getContext())},
         "titanium.likely");
 }
 
@@ -161,7 +162,8 @@ llvm::Value* LLVMOptimizer::createUnlikely(
     auto* expect = llvm::Intrinsic::getDeclaration(
         block->getModule(), llvm::Intrinsic::expect, {condition->getType()});
     return builder.CreateCall(
-        expect, {condition, llvm::ConstantInt::getFalse(condition->getContext())},
+        expect->getFunctionType(), expect,
+        {condition, llvm::ConstantInt::getFalse(condition->getContext())},
         "titanium.unlikely");
 }
 
