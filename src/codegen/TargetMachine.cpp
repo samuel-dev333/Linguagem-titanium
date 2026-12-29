@@ -1,6 +1,7 @@
 #include "titanium/TargetMachine.hpp"
 
-#include <llvm/ADT/StringMap.h>\n#include <llvm/IR/LegacyPassManager.h>
+#include <llvm/ADT/StringMap.h>
+#include <llvm/IR/LegacyPassManager.h>
 #include <llvm/IR/Module.h>
 #include <llvm/MC/TargetRegistry.h>
 #include <llvm/Support/CodeGen.h>
