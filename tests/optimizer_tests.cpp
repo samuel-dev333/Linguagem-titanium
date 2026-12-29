@@ -29,12 +29,19 @@ int main() {
     if (!titanium::LLVMOptimizer::markPointerParameterNoAlias(*function, 0)) return 2;
     if (!function->hasParamAttribute(0, llvm::Attribute::NoAlias)) return 3;
     if (titanium::LLVMOptimizer::markPointerParameterNoAlias(*function, 1)) return 4;
-    titanium::LLVMOptimizer::markFunctionCold(*function);
-    if (!function->hasFnAttribute(llvm::Attribute::Cold)) return 5;
+    auto* coldType = llvm::FunctionType::get(voidType, false);
+    auto* coldFunction = llvm::Function::Create(
+        coldType, llvm::Function::ExternalLinkage, "cold_contract_test", module);
+    auto* coldEntry = llvm::BasicBlock::Create(context, "entry", coldFunction);
+    llvm::IRBuilder<> coldBuilder(coldEntry);
+    coldBuilder.CreateRetVoid();
+    titanium::LLVMOptimizer::markFunctionCold(*coldFunction);
+    if (!coldFunction->hasFnAttribute(llvm::Attribute::Cold)) return 5;
 
     titanium::Optimizer::optimizeForSpeed(module);
     if (llvm::verifyModule(module, &llvm::errs())) return 6;
-    if (!module.getFunction("optimizer_contract_test")) return 7;
+    if (!module.getFunction("optimizer_contract_test") ||
+        !module.getFunction("cold_contract_test")) return 7;
 
     std::cout << "LLVM optimizer tests passed\n";
     return 0;
