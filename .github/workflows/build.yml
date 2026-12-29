@@ -115,7 +115,7 @@ jobs:
 
       - name: Verify compiler version
         env:
-          PROJECT_VERSION: "1.26.18.4"
+          PROJECT_VERSION: "1.26.18.5"
         run: |
           set -euo pipefail
           test "$(./build/titc --version)" = "Titanium $PROJECT_VERSION"
@@ -564,7 +564,7 @@ jobs:
       contents: read
       pull-requests: read
       security-events: write
-    uses: samuel-dev333/Workflow-Security/.github/workflows/security.yml@9909b13307f282f4c0c518ab65bd508230a24d2c
+    uses: samuel-dev333/Workflow-Security/.github/workflows/security.yml@fbfacf1a4eeb0fcb20264cb8b536bf583bb401de
     with:
       scan_source: true
       scan_artifact: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
@@ -649,10 +649,12 @@ jobs:
 
       - name: Build and verify OCI package without publishing
         env:
-          IMAGE: ghcr.io/${{ github.repository }}
+          IMAGE_REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
+          IMAGE="ghcr.io/${IMAGE_REPOSITORY,,}"
           VERSION="$(dist/titanium/bin/titc --version | sed 's/^Titanium //')"
+          [[ "$IMAGE" == "ghcr.io/${IMAGE,,}" ]]
           test -n "$VERSION"
           docker build --pull --label "org.opencontainers.image.version=$VERSION" \
             --label "org.opencontainers.image.revision=$GITHUB_SHA" \
@@ -835,12 +837,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_USER: ${{ github.actor }}
-          IMAGE: ghcr.io/${{ github.repository }}
+          IMAGE_REPOSITORY: ${{ github.repository }}
           VERSION: ${{ github.ref_name }}
         working-directory: publish
         run: |
           set -euo pipefail
+          IMAGE="ghcr.io/${IMAGE_REPOSITORY,,}"
+          VERSION="${VERSION#v}"
           docker load --input titanium-oci-image.tar
+          docker image inspect "$IMAGE:$VERSION" >/dev/null
           printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GH_USER" --password-stdin
           docker push "$IMAGE:$VERSION"
 
