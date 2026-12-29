@@ -556,7 +556,7 @@ jobs:
       contents: read
       pull-requests: read
       security-events: write
-    uses: samuel-dev333/Workflow-Security/.github/workflows/security.yml@f737a446a156f10fdfe9c97482b5f4ccc35a9848
+    uses: samuel-dev333/Workflow-Security/.github/workflows/security.yml@17e4905ba7f590a7456064e7f2b2dd008a50ce54
     with:
       scan_source: true
       scan_artifact: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v1.26.') }}
