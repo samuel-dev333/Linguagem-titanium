@@ -1,9 +1,13 @@
-cmake_minimum_required(VERSION 3.20)
-project(Titanium VERSION 1.26.18.1 LANGUAGES C CXX ASM)
+cmake_minimum_required(VERSION 3.31...4.5)
+project(Titanium VERSION 1.26.18.2 LANGUAGES C CXX ASM)
 
 include(GNUInstallDirs)
 
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_C_STANDARD 23)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
+
+set(CMAKE_CXX_STANDARD 26)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
@@ -61,6 +65,7 @@ add_library(titanium_frontend
     src/codegen/Codegen.cpp
     src/codegen/TargetMachine.cpp
     src/codegen/Optimizer.cpp
+    src/codegen/LLVMOptimizer.cpp
     src/linker/Linker.cpp
     src/semantic/MemoryChecker.cpp
 )
@@ -111,6 +116,10 @@ if(BUILD_TESTING)
         COMMAND titc check ${CMAKE_CURRENT_SOURCE_DIR}/std/biblioteca.ti)
     add_test(NAME titanium_stdlib_import_check
         COMMAND titc check ${CMAKE_CURRENT_SOURCE_DIR}/tests/stdlib_import.ti)
+
+    add_executable(titanium_optimizer_tests tests/optimizer_tests.cpp)
+    target_link_libraries(titanium_optimizer_tests PRIVATE titanium_frontend)
+    add_test(NAME titanium_optimizer_tests COMMAND titanium_optimizer_tests)
 
     add_executable(titanium_target_tests tests/target_tests.cpp)
     target_link_libraries(titanium_target_tests PRIVATE titanium_frontend)

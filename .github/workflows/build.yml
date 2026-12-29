@@ -114,7 +114,7 @@ jobs:
 
       - name: Verify compiler version
         env:
-          PROJECT_VERSION: "1.26.18.1"
+          PROJECT_VERSION: "1.26.18.2"
         run: |
           set -euo pipefail
           test "$(./build/titc --version)" = "Titanium $PROJECT_VERSION"

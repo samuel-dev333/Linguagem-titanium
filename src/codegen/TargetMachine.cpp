@@ -1,6 +1,6 @@
 #include "titanium/TargetMachine.hpp"
 
-#include <llvm/IR/LegacyPassManager.h>
+#include <llvm/ADT/StringMap.h>\n#include <llvm/IR/LegacyPassManager.h>
 #include <llvm/IR/Module.h>
 #include <llvm/MC/TargetRegistry.h>
 #include <llvm/Support/CodeGen.h>
@@ -86,7 +86,28 @@ std::unique_ptr<llvm::TargetMachine> createTargetMachine(
     }
 
     llvm::TargetOptions options;
-    const std::string cpu = config.cpu.empty() ? "generic" : config.cpu;
+    std::string cpu = config.cpu.empty() ? "generic" : config.cpu;
+    std::string features = config.features;
+    const bool nativeHostBuild = config.triple.empty() &&
+        (config.cpu.empty() || config.cpu == "generic");
+    if (nativeHostBuild) {
+        const llvm::StringRef hostCPU = llvm::sys::getHostCPUName();
+        if (!hostCPU.empty()) cpu = hostCPU.str();
+        if (features.empty()) {
+            const auto hostFeatures = llvm::sys::getHostCPUFeatures();
+            std::vector<std::string> detected;
+            detected.reserve(hostFeatures.size());
+            for (const auto& feature : hostFeatures) {
+                detected.push_back(std::string(feature.getValue() ? "+" : "-") +
+                                   feature.getKey().str());
+            }
+            std::sort(detected.begin(), detected.end());
+            for (const auto& feature : detected) {
+                if (!features.empty()) features += ",";
+                features += feature;
+            }
+        }
+    }
     // Android e Linux exigem código independente de posição para executáveis PIE.
     // Além do modelo de relocação da TargetMachine, grave os níveis PIC/PIE no IR:
     // passes LLVM posteriores também consultam esses module flags.
@@ -103,7 +124,7 @@ std::unique_ptr<llvm::TargetMachine> createTargetMachine(
     }
 
     auto machine = std::unique_ptr<llvm::TargetMachine>(target->createTargetMachine(
-        triple, cpu, config.features, options, relocationModel,
+        triple, cpu, features, options, relocationModel,
         std::nullopt, llvm::CodeGenOptLevel::Aggressive));
 
     if (!machine) {
