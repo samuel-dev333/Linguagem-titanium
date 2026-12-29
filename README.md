@@ -1,6 +1,6 @@
 # Titanium
 
-Titanium é uma linguagem de programação de sistemas em desenvolvimento. Seu compilador, `titc`, tem núcleo em C++17, oferece uma interface pública C ABI e usa LLVM para gerar código de máquina nativo por meio de LLVM IR.
+Titanium é uma linguagem de programação de sistemas em desenvolvimento. Seu compilador, `titc`, tem núcleo em C++26, oferece uma interface pública C ABI e usa LLVM para gerar código de máquina nativo por meio de LLVM IR.
 
 <!-- TITANIUM-DASHBOARD:START -->
 ## 📊 Project Dashboard
@@ -8,7 +8,7 @@ Titanium é uma linguagem de programação de sistemas em desenvolvimento. Seu c
 | Information | Status |
 |---|---|
 | Version | 1.26.18.2 |
-| Compiler implementation | C++17 |
+| Compiler implementation | C++26 |
 | Backend | LLVM 23.1.8 |
 | Build | CMake + Ninja |
 | CI | [![Titanium CI](https://github.com/samuel-dev333/Linguagem-titanium/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/samuel-dev333/Linguagem-titanium/actions/workflows/build.yml) |
@@ -134,8 +134,8 @@ O LLVM IR gerado contém uma função nativa `main` que chama a função C `puts
 
 ## Arquitetura e tecnologias
 
-- **C++17 ou superior:** implementação principal do compilador.
-- **C:** interface pública C ABI para consumidores escritos em C.
+- **C++26:** implementação principal do compilador.
+- **C23:** runtime nativa e interface pública C ABI para consumidores escritos em C.
 - **CMake:** configuração e build.
 - **Shell:** automação de build, testes e empacotamento.
 - **Assembly:** saída nativa emitida pelo backend LLVM; rotinas escritas manualmente serão usadas apenas quando justificadas por uma otimização específica.
@@ -146,7 +146,7 @@ A interoperabilidade com outras linguagens será construída por interfaces docu
 ## Requisitos
 
 - CMake 3.20 ou superior (CI fixado em 4.5.2)
-- Compilador C++17
+- Compilador C++26
 - LLVM 23.1.8 (configuração usada no CI)
 - Clang ou driver C compatível disponível no PATH para linkedição
 - Ninja (para usar o mesmo gerador do CI)

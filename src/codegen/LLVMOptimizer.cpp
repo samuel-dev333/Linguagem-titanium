@@ -145,8 +145,9 @@ llvm::Value* LLVMOptimizer::createLikely(
     auto* block = builder.GetInsertBlock();
     if (!block || !block->getModule())
         throw std::logic_error("createLikely exige um IRBuilder posicionado.");
-    auto* expect = llvm::Intrinsic::getDeclaration(
-        block->getModule(), llvm::Intrinsic::expect, {condition->getType()});
+    auto* expect = llvm::Intrinsic::getOrInsertDeclaration(
+        block->getModule(), llvm::Intrinsic::expect, condition->getType(),
+        {condition->getType(), condition->getType()});
     return builder.CreateCall(
         expect->getFunctionType(), expect,
         {condition, llvm::ConstantInt::getTrue(condition->getContext())},
@@ -159,8 +160,9 @@ llvm::Value* LLVMOptimizer::createUnlikely(
     auto* block = builder.GetInsertBlock();
     if (!block || !block->getModule())
         throw std::logic_error("createUnlikely exige um IRBuilder posicionado.");
-    auto* expect = llvm::Intrinsic::getDeclaration(
-        block->getModule(), llvm::Intrinsic::expect, {condition->getType()});
+    auto* expect = llvm::Intrinsic::getOrInsertDeclaration(
+        block->getModule(), llvm::Intrinsic::expect, condition->getType(),
+        {condition->getType(), condition->getType()});
     return builder.CreateCall(
         expect->getFunctionType(), expect,
         {condition, llvm::ConstantInt::getFalse(condition->getContext())},

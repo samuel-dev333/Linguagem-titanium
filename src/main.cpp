@@ -158,8 +158,7 @@ int buildTarget(const titanium::Program& program, const std::string& moduleName,
 
     // Android executables must be position-independent (PIE), including
     // native builds inside Termux where the host triple is selected implicitly.
-    if (effectiveTarget.getOS() == llvm::Triple::Android ||
-        isAndroidTarget(effectiveTriple)) {
+    if (effectiveTarget.isAndroid() || isAndroidTarget(effectiveTriple)) {
         const auto noPie = std::find(
             linker.arguments.begin(), linker.arguments.end(), "-no-pie");
         if (noPie != linker.arguments.end()) {

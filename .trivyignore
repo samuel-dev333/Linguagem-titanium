@@ -1,0 +1,4 @@
+# DS-0026 is not applicable: this image runs the one-shot TITC CLI, not a
+# long-lived network service. The process exits after the requested compile command,
+# so a container HEALTHCHECK would not represent a meaningful service health probe.
+DS-0026
