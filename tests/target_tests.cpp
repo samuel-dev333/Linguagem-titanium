@@ -16,7 +16,7 @@
 
 namespace {
 
-int validateAndroidElfObject(const std::string& alias,
+int validateElfObject(const std::string& alias,
                              unsigned char expectedClass,
                              std::uint16_t expectedMachine) {
     const auto outputPath = std::filesystem::temp_directory_path() /
@@ -75,6 +75,7 @@ int main() {
         {"linux-x86", "i386-unknown-linux-gnu"},
         {"linux-x86_64", "x86_64-unknown-linux-gnu"},
         {"linux-arm64", "aarch64-unknown-linux-gnu"},
+        {"linux-armv7", "armv7-unknown-linux-gnueabihf"},
         {"windows-x86", "i686-w64-windows-gnu"},
         {"windows-x86_64", "x86_64-w64-windows-gnu"},
         {"windows-arm64", "aarch64-w64-windows-gnu"},
@@ -115,10 +116,13 @@ int main() {
     };
 
     for (const auto& item : androidObjects) {
-        const int result = validateAndroidElfObject(
+        const int result = validateElfObject(
             item.alias, item.elfClass, item.machine);
         if (result != 0) return 3 + result;
     }
+
+    const int linuxArmv7Result = validateElfObject("linux-armv7", 1, 40);
+    if (linuxArmv7Result != 0) return 6 + linuxArmv7Result;
 
     return 0;
 }
