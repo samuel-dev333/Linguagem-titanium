@@ -115,7 +115,7 @@ jobs:
 
       - name: Verify compiler version
         env:
-          PROJECT_VERSION: "1.26.18.7"
+          PROJECT_VERSION: "1.26.18.8"
         run: |
           set -euo pipefail
           test "$(./build/titc --version)" = "Titanium $PROJECT_VERSION"
@@ -142,7 +142,7 @@ jobs:
           test "$output" = "$expected"
           printf 'Native executable output:\n%s\n' "$output"
 
-      - name: Validate LLVM code generation for all ten target aliases
+      - name: Validate LLVM code generation for all eleven target aliases
         shell: bash
         run: |
           set -euo pipefail
@@ -217,6 +217,87 @@ jobs:
           x86|i686-linux-android24|i686-linux-android24-clang|ELF32|Intel 80386|/system/bin/linker
           x86_64|x86_64-linux-android24|x86_64-linux-android24-clang|ELF64|Advanced Micro Devices X86-64|/system/bin/linker64
           ANDROID_ABIS
+
+      - name: Install Linux and Windows cross-compilation toolchains
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --yes \
+            gcc-aarch64-linux-gnu g++-aarch64-linux-gnu \
+            gcc-arm-linux-gnueabihf g++-arm-linux-gnueabihf \
+            gcc-i686-linux-gnu g++-i686-linux-gnu \
+            mingw-w64
+
+      - name: Cross-link and validate Linux ELF and Windows PE binaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/platforms/linux build/platforms/windows
+
+          while IFS='|' read -r arch target linker expected_class expected_machine; do
+            output="build/platforms/linux/$arch/titanium-smoke"
+            mkdir -p "$(dirname "$output")"
+            echo "Building Linux ELF: $arch"
+            ./build/titc build tests/teste.ti -o "$output" \
+              --target "$target" --linker "$linker"
+            header="$(readelf -h "$output")"
+            grep -Eq "Class:[[:space:]]+$expected_class" <<< "$header"
+            grep -Eq "Machine:[[:space:]]+$expected_machine" <<< "$header"
+            test -s "$output"
+          done <<'LINUX_TARGETS'
+          armv7|linux-armv7|arm-linux-gnueabihf-gcc|ELF32|ARM
+          arm64|linux-arm64|aarch64-linux-gnu-gcc|ELF64|AArch64
+          x86|linux-x86|i686-linux-gnu-gcc|ELF32|Intel 80386
+          x86_64|linux-x86_64|gcc|ELF64|Advanced Micro Devices X86-64
+          LINUX_TARGETS
+
+          while IFS='|' read -r arch target linker expected_format; do
+            output="build/platforms/windows/$arch/titanium-smoke.exe"
+            mkdir -p "$(dirname "$output")"
+            echo "Building Windows PE/COFF: $arch"
+            ./build/titc build tests/teste.ti -o "$output" \
+              --target "$target" --linker "$linker"
+            objdump -f "$output" | grep -Fq "$expected_format"
+            test -s "$output"
+          done <<'WINDOWS_TARGETS'
+          x86|windows-x86|i686-w64-mingw32-gcc|pei-i386
+          x86_64|windows-x86_64|x86_64-w64-mingw32-gcc|pei-x86-64
+          WINDOWS_TARGETS
+
+      - name: Package validated Linux, Android and Windows binaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="$(sed -nE 's/^project\(Titanium VERSION ([0-9.]+).*/\1/p' CMakeLists.txt)"
+          test -n "$VERSION"
+          mkdir -p dist/platforms/android dist/platforms/linux dist/platforms/windows
+
+          for abi in arm64-v8a armeabi-v7a x86 x86_64; do
+            install -D -m 0755 "build/android/$abi/titanium-smoke" \
+              "dist/platforms/android/$abi/titanium-smoke"
+          done
+          for arch in armv7 arm64 x86 x86_64; do
+            install -D -m 0755 "build/platforms/linux/$arch/titanium-smoke" \
+              "dist/platforms/linux/$arch/titanium-smoke"
+          done
+          for arch in x86 x86_64; do
+            install -D -m 0755 "build/platforms/windows/$arch/titanium-smoke.exe" \
+              "dist/platforms/windows/$arch/titanium-smoke.exe"
+          done
+
+          tar -C dist -czf "titanium-platform-binaries-$VERSION.tar.gz" platforms
+          sha256sum "titanium-platform-binaries-$VERSION.tar.gz" \
+            > "titanium-platform-binaries-$VERSION.tar.gz.sha256"
+
+      - name: Upload validated cross-platform binaries
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: titanium-platform-binaries
+          path: |
+            titanium-platform-binaries-*.tar.gz
+            titanium-platform-binaries-*.tar.gz.sha256
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Validate explicit Clang target and sysroot linker options
         run: |
@@ -456,7 +537,7 @@ jobs:
           clang++ --version
 
       - name: Compile Titanium and run CTest through ChatGPT Codex Action
-        uses: samuel-dev333/action-titanium@113146d733b896ccd86aa19f198141ff54d0d903
+        uses: samuel-dev333/action-titanium@afec2eef227c547acf42a176619f2bfc9c8e6410
         env:
           CC: clang
           CXX: clang++
@@ -500,6 +581,7 @@ jobs:
           system_libraries = {
               "libc.so.6", "libm.so.6", "libpthread.so.0", "libdl.so.2",
               "librt.so.1", "ld-linux-x86-64.so.2", "linux-vdso.so.1",
+              "libgcc_s.so.1", "libstdc++.so.6", "libz.so.1",
           }
           for line in ldd_file.read_text(encoding="utf-8").splitlines():
               match = re.search(r"=>\s+(/[^\s]+)", line)
@@ -615,6 +697,7 @@ jobs:
     name: 3 - Final artifact and package verification
     needs:
       - compatibility
+      - build-and-test
     runs-on: ubuntu-26.04
     permissions:
       contents: read
@@ -629,6 +712,12 @@ jobs:
         with:
           name: titanium-linux-x86_64
           path: release-input
+
+      - name: Download validated cross-platform binaries
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: titanium-platform-binaries
+          path: platform-input
 
       - name: Verify bundle checksum and contents
         shell: bash
@@ -646,6 +735,20 @@ jobs:
           dist/titanium/bin/titc build dist/titanium/teste.ti -o dist/titanium/final-smoke
           test "$(dist/titanium/final-smoke)" = "$(printf 'oi\n8+7=15')"
           rm dist/titanium/final-smoke
+          cd platform-input
+          sha256sum --check titanium-platform-binaries-*.tar.gz.sha256
+          cd ..
+          mkdir -p dist
+          tar -xzf platform-input/titanium-platform-binaries-*.tar.gz -C dist
+          for abi in arm64-v8a armeabi-v7a x86 x86_64; do
+            test -s "dist/platforms/android/$abi/titanium-smoke"
+          done
+          for arch in armv7 arm64 x86 x86_64; do
+            test -s "dist/platforms/linux/$arch/titanium-smoke"
+          done
+          for arch in x86 x86_64; do
+            test -s "dist/platforms/windows/$arch/titanium-smoke.exe"
+          done
 
       - name: Build and verify OCI package without publishing
         env:
@@ -661,7 +764,7 @@ jobs:
             -t "$IMAGE:$VERSION" .
           docker run --rm "$IMAGE:$VERSION" --version
           docker save "$IMAGE:$VERSION" -o titanium-oci-image.tar
-          sha256sum release-input/titanium-*-linux-x86_64.tar.gz titanium-oci-image.tar > SHA256SUMS
+          sha256sum release-input/titanium-*-linux-x86_64.tar.gz platform-input/titanium-platform-binaries-*.tar.gz titanium-oci-image.tar > SHA256SUMS
 
       - name: Upload final verified release candidate
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -670,6 +773,8 @@ jobs:
           path: |
             release-input/titanium-*-linux-x86_64.tar.gz
             titanium-oci-image.tar
+            platform-input/titanium-platform-binaries-*.tar.gz
+            platform-input/titanium-platform-binaries-*.tar.gz.sha256
             SHA256SUMS
           if-no-files-found: error
           retention-days: 14
@@ -716,8 +821,11 @@ jobs:
           root = pathlib.Path("candidate")
           bundles = sorted((root / "release-input").glob("titanium-*-linux-x86_64.tar.gz"))
           image = root / "titanium-oci-image.tar"
+          platform_archives = sorted((root / "platform-input").glob("titanium-platform-binaries-*.tar.gz"))
           if len(bundles) != 1:
               raise SystemExit(f"Expected exactly one Linux bundle, found {len(bundles)}")
+          if len(platform_archives) != 1:
+              raise SystemExit(f"Expected exactly one platform archive, found {len(platform_archives)}")
           if not image.is_file() or image.stat().st_size == 0:
               raise SystemExit("OCI image archive is missing or empty")
 
@@ -751,6 +859,10 @@ jobs:
               validate_archive(archive, 2 * 1024 * 1024 * 1024)
               archive.extractall("release-inspection", filter="data")
 
+          with tarfile.open(platform_archives[0], "r:gz") as archive:
+              validate_archive(archive, 2 * 1024 * 1024 * 1024)
+              archive.extractall("release-inspection", filter="data")
+
           with tarfile.open(image, "r:") as archive:
               validate_archive(archive, 20 * 1024 * 1024 * 1024)
               manifest = archive.extractfile("manifest.json")
@@ -771,6 +883,29 @@ jobs:
           print(f"Validated {len(bundles)} compiler archive and OCI manifest.")
           PY
 
+          PLATFORM_ROOT="release-inspection/platforms"
+          for abi in arm64-v8a armeabi-v7a x86 x86_64; do
+            binary="$PLATFORM_ROOT/android/$abi/titanium-smoke"
+            test -s "$binary"
+            header="$(readelf -h "$binary")"
+            grep -Eq 'Type:[[:space:]]+DYN' <<< "$header"
+            dynamic="$(readelf -d "$binary")"
+            ! grep -Eq '\(TEXTREL\)' <<< "$dynamic"
+            grep -Fq 'libc.so' <<< "$dynamic"
+          done
+
+          for arch in armv7 arm64 x86 x86_64; do
+            binary="$PLATFORM_ROOT/linux/$arch/titanium-smoke"
+            test -s "$binary"
+            readelf -h "$binary" >/dev/null
+          done
+
+          for arch in x86 x86_64; do
+            binary="$PLATFORM_ROOT/windows/$arch/titanium-smoke.exe"
+            test -s "$binary"
+            objdump -f "$binary" | grep -Eq 'file format pei-(i386|x86-64)'
+          done
+
           BINARY="release-inspection/titanium/bin/titc"
           file "$BINARY"
           HEADER="$(readelf -h "$BINARY")"
@@ -782,7 +917,7 @@ jobs:
             echo "::error::Release binary contains TEXTREL."
             exit 1
           fi
-          eu-elflint "$BINARY"
+          eu-elflint --gnu-ld "$BINARY"
           test "$(patchelf --print-rpath "$BINARY")" = '$ORIGIN/../lib'
           export LD_LIBRARY_PATH="$PWD/release-inspection/titanium/lib"
           ldd -r "$BINARY" | tee release-inspection/ldd-report.txt
