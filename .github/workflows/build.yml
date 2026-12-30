@@ -98,7 +98,7 @@ jobs:
 
       - name: Build and test with Titanium Action
         id: titanium_action
-        uses: samuel-dev333/action-titanium@981449024d7f88d09776d8d21d84df9960ac8219
+        uses: samuel-dev333/action-titanium@afec2eef227c547acf42a176619f2bfc9c8e6410
         env:
           CC: clang
           CXX: clang++
