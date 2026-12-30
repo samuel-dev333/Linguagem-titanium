@@ -562,7 +562,7 @@ jobs:
     permissions:
       actions: read
       contents: read
-      pull-requests: read
+      pull-requests: write
       security-events: write
     uses: samuel-dev333/Workflow-Security/.github/workflows/security.yml@f6aead6d1bcd3d7c8f48789e58f08f3bb6de3122
     with:
