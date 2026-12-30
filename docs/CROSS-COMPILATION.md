@@ -9,6 +9,7 @@ O compilador aceita aliases de destino e triples LLVM explícitos. A emissão de
 | `linux-x86` | `i386-unknown-linux-gnu` | Linux x86 |
 | `linux-x86_64` | `x86_64-unknown-linux-gnu` | Linux x86_64 |
 | `linux-arm64` | `aarch64-unknown-linux-gnu` | Linux ARM64 |
+| `linux-armv7` | `armv7-unknown-linux-gnueabihf` | Linux ARMv7 hard-float |
 | `windows-x86` | `i686-w64-windows-gnu` | Windows x86 / MinGW |
 | `windows-x86_64` | `x86_64-w64-windows-gnu` | Windows x86_64 / MinGW |
 | `windows-arm64` | `aarch64-w64-windows-gnu` | Windows ARM64 / MinGW LLVM |
@@ -23,7 +24,7 @@ Confira os aliases com:
 titc targets
 ```
 
-A lista mostra os aliases configurados no compilador, não uma garantia de que todos os backends estejam presentes no LLVM instalado.
+A lista mostra os aliases configurados no compilador, não uma garantia de que todos os backends estejam presentes no LLVM instalado. Linux e Android geram ELF; Windows usa PE/COFF, portanto um executável Windows não é um ELF.
 
 ## Comandos
 
@@ -79,8 +80,9 @@ Drivers Clang recebem `--target=<triple>`. Drivers GCC específicos de arquitetu
 Instale um cross-compiler e um sysroot para a arquitetura desejada. Exemplos de drivers GNU:
 
 - x86: `i686-linux-gnu-gcc`
-- x86_64: `clang` ou `gcc` nativo
+- x86_64: `gcc` nativo ou `clang`
 - ARM64: `aarch64-linux-gnu-gcc`
+- ARMv7 hard-float: `arm-linux-gnueabihf-gcc`
 
 Exemplo ARM64:
 
@@ -95,7 +97,7 @@ titc build programa.ti -o dist/programa-aarch64 \
 
 Para x86 e x86_64, use uma distribuição MinGW-w64 que contenha os headers, bibliotecas e runtime correspondentes. Drivers comuns são `i686-w64-mingw32-gcc` e `x86_64-w64-mingw32-gcc`.
 
-Para ARM64, use uma toolchain MinGW/LLVM que forneça explicitamente o target `aarch64-w64-windows-gnu` e seu sysroot. Não reutilize um sysroot x86_64 para ARM64.
+Para ARM64, use uma toolchain MinGW/LLVM que forneça explicitamente o target `aarch64-w64-windows-gnu` e seu sysroot. Não reutilize um sysroot x86_64 para ARM64. O alias permite a geração de código LLVM; a linkedição ARM64 exige essa toolchain específica. Windows não usa as ABIs Android `armeabi-v7a` ou `arm64-v8a`, nem executa ELF: seus executáveis são PE/COFF.
 
 ### Android
 
@@ -146,7 +148,7 @@ O script compila o Titanium, executa CTest, gera um executável ELF PIE com Bion
 
 ## Backends LLVM necessários
 
-Os dez aliases usam os backends LLVM X86, ARM e AArch64. O CMake exige esses três backends e liga seus componentes de CodeGen, MC, Assembly e descritores. Configure LLVM com `-DLLVM_TARGETS_TO_BUILD="X86;ARM;AArch64"` (ou `all`). Se algum backend não estiver presente, a configuração do Titanium falha explicitamente antes da compilação.
+Os onze aliases usam os backends LLVM X86, ARM e AArch64. O CMake exige esses três backends e liga seus componentes de CodeGen, MC, Assembly e descritores. Configure LLVM com `-DLLVM_TARGETS_TO_BUILD="X86;ARM;AArch64"` (ou `all`). Se algum backend não estiver presente, a configuração do Titanium falha explicitamente antes da compilação.
 
 O `CMAKE_TOOLCHAIN_FILE` configura a compilação do próprio compilador Titanium. Ele não substitui `--target`, `--sysroot` e `--linker` usados posteriormente para compilar programas Titanium.
 
@@ -158,4 +160,4 @@ Há três níveis distintos:
 2. **Backend LLVM:** o compilador emite Assembly/objeto para o triple.
 3. **Executável compatível:** o linker conclui usando sysroot e runtime corretos; o artefato é executado ou validado em ambiente correspondente.
 
-Não marque um destino como plenamente suportado apenas porque aparece em `titc targets` ou porque a emissão de Assembly funcionou. A matriz oficial só estará certificada depois de testes de linkedição e compatibilidade para cada ABI.
+Não marque um destino como plenamente suportado apenas porque aparece em `titc targets` ou porque a emissão de Assembly funcionou. A matriz oficial só estará certificada depois de testes de linkedição e compatibilidade para cada ABI. O CI valida Linux x86/x86_64/ARMv7/ARM64, Android nas quatro ABIs NDK e Windows x86/x86_64; Windows ARM64 requer uma toolchain MinGW/LLVM dedicada.
