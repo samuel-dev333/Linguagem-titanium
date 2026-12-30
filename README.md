@@ -7,7 +7,7 @@ Titanium é uma linguagem de programação de sistemas em desenvolvimento. Seu c
 
 | Information | Status |
 |---|---|
-| Version | 1.26.18.8 |
+| Version | 1.26.18.9 |
 | Compiler implementation | C++26 |
 | Backend | LLVM 23.1.8 |
 | Build | CMake + Ninja |
