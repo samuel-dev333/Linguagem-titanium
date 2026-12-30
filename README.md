@@ -114,7 +114,8 @@ Olá!
 - **Backend de máquina:** usa `CodeGenOptLevel::Aggressive` ao emitir objetos nativos.
 - **TargetMachine (C++/LLVM):** seleciona triples LLVM, CPU e recursos e emite objetos/Assembly para targets disponíveis na distribuição LLVM.
 - **Linker (C++):** aceita driver explícito, sysroot e argumentos separados; descobre executáveis por configuração e PATH sem invocar shell. Para targets Android, exige executáveis PIE.
-- **ELF Android:** o backend emite objetos PIC para ARM64, ARMv7, x86 e x86_64; os testes verificam o cabeçalho ELF. A linkedição com NDK e a execução nativa no Termux são verificadas separadamente.
+- **ELF Linux/Android:** o backend gera ELF para Linux x86, x86_64, ARMv7 e ARM64 e Android `armeabi-v7a`, `arm64-v8a`, `x86` e `x86_64`; o CI faz linkedição e valida cabeçalhos, ABI e interpretadores Android.
+- **Windows:** os destinos x86 e x86_64 geram executáveis PE/COFF com MinGW-w64. Windows ARM64 tem alias LLVM, mas requer uma toolchain de linkedição ARM64 dedicada.
 - **titc:** oferece `check`, `emit-ir`, `emit-asm`, `build`, `targets`, `--target`, `--cpu`, `--features`, `--sysroot` e `--linker`, além da resolução automática de imports `.ti`.
 
 O LLVM IR gerado contém uma função nativa `main` que chama a função C `puts`. A sintaxe Titanium não exige declarar `main`. No comando `build`, o módulo passa pelo pipeline LLVM `default<O3>` antes da emissão do objeto; o backend também recebe nível de otimização agressivo.
@@ -123,7 +124,7 @@ O LLVM IR gerado contém uma função nativa `main` que chama a função C `puts
 
 - Sem `--target`, a compilação usa o target nativo. Com `--target`, o LLVM emite objetos/Assembly para o triple escolhido, desde que o backend correspondente esteja incluído na instalação LLVM.
 - A linkedição cruzada exige um driver, sysroot, bibliotecas de sistema e runtime compatíveis com o destino. A presença de um alias ou a emissão de Assembly não certifica, por si só, um executável funcional.
-- Os dez aliases planejados e exemplos de configuração estão em [Cross-compilation](docs/CROSS-COMPILATION.md). Cada ABI só deve ser declarada validada depois de compilar, linkar e executar/testar o artefato em ambiente compatível.
+- Os onze aliases e exemplos de configuração estão em [Cross-compilation](docs/CROSS-COMPILATION.md). Cada ABI só deve ser declarada validada depois de compilar, linkar e executar/testar o artefato em ambiente compatível.
 - Atribuição após declaração, tipos além de i64, funções, controle de fluxo e blocos por indentação ainda não estão implementados.
 - A AST e o Codegen já representam operações matemáticas como instruções LLVM. O pipeline O3 pode otimizar essas operações no caminho de geração de executáveis nativos; a saída `emit-ir` mostra o IR gerado antes da otimização.
 - LTO/ThinLTO não está habilitado; será integrado quando o linker e a configuração de targets oferecerem uma interface segura para isso.
