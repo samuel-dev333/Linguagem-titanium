@@ -98,7 +98,7 @@ jobs:
 
       - name: Build and test with Titanium Action
         id: titanium_action
-        uses: samuel-dev333/action-titanium@113146d733b896ccd86aa19f198141ff54d0d903
+        uses: samuel-dev333/action-titanium@981449024d7f88d09776d8d21d84df9960ac8219
         env:
           CC: clang
           CXX: clang++
@@ -115,7 +115,7 @@ jobs:
 
       - name: Verify compiler version
         env:
-          PROJECT_VERSION: "1.26.18.5"
+          PROJECT_VERSION: "1.26.18.6"
         run: |
           set -euo pipefail
           test "$(./build/titc --version)" = "Titanium $PROJECT_VERSION"
@@ -653,7 +653,7 @@ jobs:
         run: |
           set -euo pipefail
           IMAGE="ghcr.io/${IMAGE_REPOSITORY,,}"
-          VERSION="$(dist/titanium/bin/titc --version | sed 's/^Titanium //')"
+          VERSION="$(LD_LIBRARY_PATH="$PWD/dist/titanium/lib" dist/titanium/bin/titc --version | sed 's/^Titanium //')"
           [[ "$IMAGE" == "ghcr.io/${IMAGE,,}" ]]
           test -n "$VERSION"
           docker build --pull --label "org.opencontainers.image.version=$VERSION" \
