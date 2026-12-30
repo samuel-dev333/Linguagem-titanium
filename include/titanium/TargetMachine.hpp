@@ -18,7 +18,7 @@ struct TargetConfig {
 
 class TargetMachine {
 public:
-    // Aliases oficiais para os dez destinos planejados.
+    // Aliases oficiais para os onze destinos planejados.
     static std::vector<std::string> supportedTargets();
     static std::string resolveTriple(const std::string& target);
 
