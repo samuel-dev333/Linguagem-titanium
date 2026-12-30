@@ -29,6 +29,7 @@ const std::map<std::string, std::string>& targetAliases() {
         {"linux-x86", "i386-unknown-linux-gnu"},
         {"linux-x86_64", "x86_64-unknown-linux-gnu"},
         {"linux-arm64", "aarch64-unknown-linux-gnu"},
+        {"linux-armv7", "armv7-unknown-linux-gnueabihf"},
         {"windows-x86", "i686-w64-windows-gnu"},
         {"windows-x86_64", "x86_64-w64-windows-gnu"},
         {"windows-arm64", "aarch64-w64-windows-gnu"},
