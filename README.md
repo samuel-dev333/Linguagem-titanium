@@ -146,7 +146,7 @@ A interoperabilidade com outras linguagens será construída por interfaces docu
 
 ## Requisitos
 
-- CMake 3.20 ou superior (CI fixado em 4.5.2)
+- CMake 3.31 ou superior (CI fixado em 4.5.2)
 - Compilador C++26
 - LLVM 23.1.8 (configuração usada no CI)
 - Clang ou driver C compatível disponível no PATH para linkedição
