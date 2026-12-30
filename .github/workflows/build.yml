@@ -115,7 +115,7 @@ jobs:
 
       - name: Verify compiler version
         env:
-          PROJECT_VERSION: "1.26.18.8"
+          PROJECT_VERSION: "1.26.18.9"
         run: |
           set -euo pipefail
           test "$(./build/titc --version)" = "Titanium $PROJECT_VERSION"
@@ -599,6 +599,9 @@ jobs:
                   shutil.copy2(source.resolve(), target)
           PY
           patchelf --set-rpath '$ORIGIN/../lib' dist/titanium/bin/titc
+          # Release packages do not ship static debug symbols. Keeping only
+          # the dynamic symbol table avoids stale linker-only _DYNAMIC entries.
+          strip --strip-all dist/titanium/bin/titc
           if ldd dist/titanium/bin/titc | grep -q 'not found'; then
             echo "Unresolved runtime dependency in the release bundle." >&2
             exit 1
@@ -646,7 +649,7 @@ jobs:
       contents: read
       pull-requests: write
       security-events: write
-    uses: samuel-dev333/Workflow-Security/.github/workflows/security.yml@f6aead6d1bcd3d7c8f48789e58f08f3bb6de3122
+    uses: samuel-dev333/Workflow-Security/.github/workflows/security.yml@aa1cc066058f20492ae3e9bf176c6363ef59ce0c
     with:
       scan_source: true
       scan_artifact: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
