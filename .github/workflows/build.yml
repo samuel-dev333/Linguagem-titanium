@@ -379,7 +379,7 @@ jobs:
               | Information | Status |
               |---|---|
               | Version | {version} |
-              | Compiler implementation | C++17 |
+              | Compiler implementation | C++26 |
               | Backend | LLVM 23.1.8 |
               | Build | CMake + Ninja |
               | CI | [![Titanium CI](https://github.com/{repository}/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/{repository}/actions/workflows/build.yml) |
@@ -884,27 +884,46 @@ jobs:
           PY
 
           PLATFORM_ROOT="release-inspection/platforms"
-          for abi in arm64-v8a armeabi-v7a x86 x86_64; do
+          while IFS='|' read -r abi expected_class expected_machine interpreter; do
             binary="$PLATFORM_ROOT/android/$abi/titanium-smoke"
             test -s "$binary"
             header="$(readelf -h "$binary")"
+            grep -Eq "Class:[[:space:]]+$expected_class" <<< "$header"
+            grep -Eq "Machine:[[:space:]]+$expected_machine" <<< "$header"
             grep -Eq 'Type:[[:space:]]+DYN' <<< "$header"
+            program_headers="$(readelf -l "$binary")"
+            grep -Fq "Requesting program interpreter: $interpreter" <<< "$program_headers"
             dynamic="$(readelf -d "$binary")"
             ! grep -Eq '\(TEXTREL\)' <<< "$dynamic"
             grep -Fq 'libc.so' <<< "$dynamic"
-          done
+          done <<'ANDROID_EXPECTED'
+          arm64-v8a|ELF64|AArch64|/system/bin/linker64
+          armeabi-v7a|ELF32|ARM|/system/bin/linker
+          x86|ELF32|Intel 80386|/system/bin/linker
+          x86_64|ELF64|Advanced Micro Devices X86-64|/system/bin/linker64
+          ANDROID_EXPECTED
 
-          for arch in armv7 arm64 x86 x86_64; do
+          while IFS='|' read -r arch expected_class expected_machine; do
             binary="$PLATFORM_ROOT/linux/$arch/titanium-smoke"
             test -s "$binary"
-            readelf -h "$binary" >/dev/null
-          done
+            header="$(readelf -h "$binary")"
+            grep -Eq "Class:[[:space:]]+$expected_class" <<< "$header"
+            grep -Eq "Machine:[[:space:]]+$expected_machine" <<< "$header"
+          done <<'LINUX_EXPECTED'
+          armv7|ELF32|ARM
+          arm64|ELF64|AArch64
+          x86|ELF32|Intel 80386
+          x86_64|ELF64|Advanced Micro Devices X86-64
+          LINUX_EXPECTED
 
-          for arch in x86 x86_64; do
+          while IFS='|' read -r arch expected_format; do
             binary="$PLATFORM_ROOT/windows/$arch/titanium-smoke.exe"
             test -s "$binary"
-            objdump -f "$binary" | grep -Eq 'file format pei-(i386|x86-64)'
-          done
+            objdump -f "$binary" | grep -Fq "$expected_format"
+          done <<'WINDOWS_EXPECTED'
+          x86|pei-i386
+          x86_64|pei-x86-64
+          WINDOWS_EXPECTED
 
           BINARY="release-inspection/titanium/bin/titc"
           file "$BINARY"
