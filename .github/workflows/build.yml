@@ -977,6 +977,37 @@ jobs:
           x86_64|pei-x86-64
           WINDOWS_EXPECTED
 
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import pathlib
+
+          root = pathlib.Path("release-inspection/artifacts")
+          binaries = sorted(root.glob("*.EFL"))
+          manifests = sorted(root.glob("*.AG"))
+          if len(binaries) != 10 or len(manifests) != 10:
+              raise SystemExit(
+                  f"Expected 10 EFL binaries and 10 AG manifests; "
+                  f"found {len(binaries)} and {len(manifests)}"
+              )
+          for manifest_path in manifests:
+              metadata = json.loads(manifest_path.read_text(encoding="utf-8"))
+              if metadata.get("schema") != "titanium-artifact-metadata/v1":
+                  raise SystemExit(f"Unsupported AG schema: {manifest_path.name}")
+              artifact = root / metadata["artifact"]
+              if artifact.parent != root or not artifact.is_file():
+                  raise SystemExit(f"AG references an invalid artifact: {manifest_path.name}")
+              data = artifact.read_bytes()
+              if len(data) != metadata["size_bytes"]:
+                  raise SystemExit(f"AG size mismatch: {manifest_path.name}")
+              if hashlib.sha256(data).hexdigest() != metadata["sha256"]:
+                  raise SystemExit(f"AG SHA-256 mismatch: {manifest_path.name}")
+              expected_magic = bytes.fromhex("7f454c46") if metadata["binary_format"] == "ELF" else b"MZ"
+              if not data.startswith(expected_magic):
+                  raise SystemExit(f"Binary format mismatch: {artifact.name}")
+          print("Validated 10 EFL binaries and 10 AG SHA-256 manifests.")
+          PY
+
           BINARY="release-inspection/titanium/bin/titc"
           file "$BINARY"
           HEADER="$(readelf -h "$BINARY")"
