@@ -892,11 +892,14 @@ jobs:
           root = pathlib.Path("candidate")
           bundles = sorted((root / "release-input").glob("titanium-*-linux-x86_64.tar.gz"))
           image = root / "titanium-oci-image.tar"
-          platform_archives = sorted((root / "platform-input").glob("titanium-platform-binaries-*.tar.gz"))
+          platform_files = sorted(
+              path for path in (root / "platform-input").iterdir()
+              if path.is_file() and path.suffix in {".EFL", ".PE", ".AG"}
+          )
           if len(bundles) != 1:
               raise SystemExit(f"Expected exactly one Linux bundle, found {len(bundles)}")
-          if len(platform_archives) != 1:
-              raise SystemExit(f"Expected exactly one platform archive, found {len(platform_archives)}")
+          if len(platform_files) != 30:
+              raise SystemExit(f"Expected 30 individual platform files, found {len(platform_files)}")
           if not image.is_file() or image.stat().st_size == 0:
               raise SystemExit("OCI image archive is missing or empty")
 
@@ -930,9 +933,11 @@ jobs:
               validate_archive(archive, 2 * 1024 * 1024 * 1024)
               archive.extractall("release-inspection", filter="data")
 
-          with tarfile.open(platform_archives[0], "r:gz") as archive:
-              validate_archive(archive, 2 * 1024 * 1024 * 1024)
-              archive.extractall("release-inspection", filter="data")
+          artifacts_dir = pathlib.Path("release-inspection/artifacts")
+          artifacts_dir.mkdir(parents=True, exist_ok=True)
+          for item in platform_files:
+              target = artifacts_dir / item.name
+              target.write_bytes(item.read_bytes())
 
           with tarfile.open(image, "r:") as archive:
               validate_archive(archive, 20 * 1024 * 1024 * 1024)
@@ -1003,11 +1008,12 @@ jobs:
 
           root = pathlib.Path("release-inspection/artifacts")
           binaries = sorted(root.glob("*.EFL"))
+          pe_files = sorted(root.glob("*.PE"))
           manifests = sorted(root.glob("*.AG"))
-          if len(binaries) != 10 or len(manifests) != 10:
+          if len(binaries) != 8 or len(pe_files) != 2 or len(manifests) != 10:
               raise SystemExit(
-                  f"Expected 10 EFL binaries and 10 AG manifests; "
-                  f"found {len(binaries)} and {len(manifests)}"
+                  f"Expected 8 EFL, 2 PE and 10 AG files; "
+                  f"found {len(binaries)}, {len(pe_files)} and {len(manifests)}"
               )
           for manifest_path in manifests:
               metadata = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -1024,7 +1030,10 @@ jobs:
               expected_magic = bytes.fromhex("7f454c46") if metadata["binary_format"] == "ELF" else b"MZ"
               if not data.startswith(expected_magic):
                   raise SystemExit(f"Binary format mismatch: {artifact.name}")
-          print("Validated 10 EFL binaries and 10 AG SHA-256 manifests.")
+              expected_suffix = ".EFL" if metadata["binary_format"] == "ELF" else ".PE"
+              if artifact.suffix != expected_suffix:
+                  raise SystemExit(f"Wrong artifact extension: {artifact.name}")
+          print("Validated 8 individual EFL, 2 individual PE and 10 AG SHA-256 manifests.")
           PY
 
           BINARY="release-inspection/titanium/bin/titc"
