@@ -268,26 +268,26 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          VERSION="$(sed -nE 's/^project\\(Titanium VERSION ([0-9.]+).*/\\1/p' CMakeLists.txt)"
+          VERSION="$(sed -nE 's/^project\(Titanium VERSION ([0-9.]+).*/\1/p' CMakeLists.txt)"
           test -n "$VERSION"
           mkdir -p dist/platforms/android dist/platforms/linux dist/platforms/windows dist/artifacts
 
           for abi in arm64-v8a armeabi-v7a x86 x86_64; do
-            install -D -m 0755 "build/android/$abi/titanium-smoke" \\
+            install -D -m 0755 "build/android/$abi/titanium-smoke" \
               "dist/platforms/android/$abi/titanium-smoke"
-            install -m 0755 "build/android/$abi/titanium-smoke" \\
+            install -m 0755 "build/android/$abi/titanium-smoke" \
               "dist/artifacts/Android-EFL-$abi.EFL"
           done
           for arch in armv7 arm64 x86 x86_64; do
-            install -D -m 0755 "build/platforms/linux/$arch/titanium-smoke" \\
+            install -D -m 0755 "build/platforms/linux/$arch/titanium-smoke" \
               "dist/platforms/linux/$arch/titanium-smoke"
-            install -m 0755 "build/platforms/linux/$arch/titanium-smoke" \\
+            install -m 0755 "build/platforms/linux/$arch/titanium-smoke" \
               "dist/artifacts/Linux-EFL-$arch.EFL"
           done
           for arch in x86 x86_64; do
-            install -D -m 0755 "build/platforms/windows/$arch/titanium-smoke.exe" \\
+            install -D -m 0755 "build/platforms/windows/$arch/titanium-smoke.exe" \
               "dist/platforms/windows/$arch/titanium-smoke.exe"
-            install -m 0755 "build/platforms/windows/$arch/titanium-smoke.exe" \\
+            install -m 0755 "build/platforms/windows/$arch/titanium-smoke.exe" \
               "dist/artifacts/Windows-EFL-$arch.EFL"
           done
 
@@ -328,14 +328,14 @@ jobs:
                   "sha256": hashlib.sha256(data).hexdigest(),
               }
               path.with_suffix(".AG").write_text(
-                  json.dumps(manifest, indent=2) + "\\n", encoding="utf-8"
+                  json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
               )
           if len(list(root.glob("*.EFL"))) != 10 or len(list(root.glob("*.AG"))) != 10:
               raise SystemExit("Expected exactly 10 EFL binaries and 10 AG metadata files.")
           PY
 
           tar -C dist -czf "titanium-platform-binaries-$VERSION.tar.gz" platforms artifacts
-          sha256sum "titanium-platform-binaries-$VERSION.tar.gz" \\
+          sha256sum "titanium-platform-binaries-$VERSION.tar.gz" \
             > "titanium-platform-binaries-$VERSION.tar.gz.sha256"
 
       - name: Upload validated cross-platform binaries
