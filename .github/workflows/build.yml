@@ -782,20 +782,43 @@ jobs:
           dist/titanium/bin/titc build dist/titanium/teste.ti -o dist/titanium/final-smoke
           test "$(dist/titanium/final-smoke)" = "$(printf 'oi\n8+7=15')"
           rm dist/titanium/final-smoke
-          cd platform-input
-          sha256sum --check titanium-platform-binaries-*.tar.gz.sha256
-          cd ..
-          mkdir -p dist
-          tar -xzf platform-input/titanium-platform-binaries-*.tar.gz -C dist
-          for abi in arm64-v8a armeabi-v7a x86 x86_64; do
-            test -s "dist/platforms/android/$abi/titanium-smoke"
-          done
-          for arch in armv7 arm64 x86 x86_64; do
-            test -s "dist/platforms/linux/$arch/titanium-smoke"
-          done
-          for arch in x86 x86_64; do
-            test -s "dist/platforms/windows/$arch/titanium-smoke.exe"
-          done
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import pathlib
+
+          root = pathlib.Path("platform-input")
+          efl = sorted(root.glob("*.EFL"))
+          pe = sorted(root.glob("*.PE"))
+          ag = sorted(root.glob("*.AG"))
+          if len(efl) != 8 or len(pe) != 2 or len(ag) != 10:
+              raise SystemExit(
+                  f"Expected 8 EFL, 2 PE and 10 AG files; got {len(efl)}, {len(pe)}, {len(ag)}"
+              )
+          for manifest in ag:
+              metadata = json.loads(manifest.read_text(encoding="utf-8"))
+              artifact = root / metadata["artifact"]
+              if not artifact.is_file() or artifact.parent != root:
+                  raise SystemExit(f"Missing or unsafe AG artifact reference: {manifest.name}")
+              data = artifact.read_bytes()
+              if len(data) != metadata["size_bytes"]:
+                  raise SystemExit(f"AG size mismatch: {manifest.name}")
+              if hashlib.sha256(data).hexdigest() != metadata["sha256"]:
+                  raise SystemExit(f"AG SHA-256 mismatch: {manifest.name}")
+              magic = bytes.fromhex("7f454c46") if metadata["binary_format"] == "ELF" else b"MZ"
+              if not data.startswith(magic):
+                  raise SystemExit(f"Binary format mismatch: {artifact.name}")
+          for abi in ("arm64-v8a", "armeabi-v7a", "x86", "x86_64"):
+              if not (root / f"Android-EFL-{abi}.EFL").is_file():
+                  raise SystemExit(f"Missing Android EFL: {abi}")
+          for arch in ("armv7", "arm64", "x86", "x86_64"):
+              if not (root / f"Linux-EFL-{arch}.EFL").is_file():
+                  raise SystemExit(f"Missing Linux EFL: {arch}")
+          for arch in ("x86", "x86_64"):
+              if not (root / f"Windows-{arch}.PE").is_file():
+                  raise SystemExit(f"Missing Windows PE: {arch}")
+          print("Verified 8 individual EFL, 2 individual PE and 10 AG metadata files.")
+          PY
 
       - name: Build and verify OCI package without publishing
         env:
@@ -820,8 +843,9 @@ jobs:
           path: |
             release-input/titanium-*-linux-x86_64.tar.gz
             titanium-oci-image.tar
-            platform-input/titanium-platform-binaries-*.tar.gz
-            platform-input/titanium-platform-binaries-*.tar.gz.sha256
+            platform-input/*.EFL
+            platform-input/*.PE
+            platform-input/*.AG
             SHA256SUMS
           if-no-files-found: error
           retention-days: 14
