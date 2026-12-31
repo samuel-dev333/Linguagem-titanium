@@ -264,6 +264,16 @@ O `titc` procura primeiro o arquivo relativo ao módulo importador e, depois, no
 8. Adicionar LTO/ThinLTO configurável e benchmarks comparativos com Clang `-O3`.
 9. Completar e certificar a matriz de dez destinos com toolchains, sysroots, linkedição e testes independentes.
 
+## Artefatos por arquitetura
+
+O CI gera dez arquivos binários individuais com extensão `.EFL` e dez arquivos auxiliares `.AG`:
+
+- **Android:** `Android-EFL-armeabi-v7a.EFL`, `Android-EFL-arm64-v8a.EFL`, `Android-EFL-x86.EFL` e `Android-EFL-x86_64.EFL`.
+- **Linux:** `Linux-EFL-armv7.EFL`, `Linux-EFL-arm64.EFL`, `Linux-EFL-x86.EFL` e `Linux-EFL-x86_64.EFL`.
+- **Windows:** `Windows-EFL-x86.EFL` e `Windows-EFL-x86_64.EFL`.
+
+A extensão `.EFL` identifica o artefato Titanium distribuído; o conteúdo mantém o formato nativo da plataforma: ELF em Android/Linux e PE/COFF em Windows. Cada arquivo `.AG` é um manifesto JSON auxiliar com plataforma, arquitetura, formato binário, nome do artefato, tamanho e SHA-256. O CI valida os cabeçalhos e confere os hashes antes de aceitar o pacote. Os vinte arquivos são incluídos em `titanium-platform-binaries-<versão>.tar.gz`.
+
 ## License
 
 Apache License 2.0. Consulte `LICENSE` ou acesse http://www.apache.org/licenses/
