@@ -693,7 +693,7 @@ jobs:
       contents: read
       pull-requests: write
       security-events: write
-    uses: samuel-dev333/Workflow-Security/.github/workflows/security.yml@39d75d34087ad66f925f1920547d30be042b3695
+    uses: samuel-dev333/Workflow-Security/.github/workflows/security.yml@a507cfbc12149de9bfd1dde309f0e59916ac8480
     with:
       scan_source: true
       scan_artifact: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
