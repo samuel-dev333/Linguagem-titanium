@@ -115,7 +115,7 @@ jobs:
 
       - name: Verify compiler version
         env:
-          PROJECT_VERSION: "1.26.18.10"
+          PROJECT_VERSION: "1.26.18.11"
         run: |
           set -euo pipefail
           test "$(./build/titc --version)" = "Titanium $PROJECT_VERSION"
@@ -264,29 +264,29 @@ jobs:
           x86_64|windows-x86_64|x86_64-w64-mingw32-gcc|pei-x86-64
           WINDOWS_TARGETS
 
-      - name: Package individual platform EFL, PE and AG artifacts
+      - name: Generate and validate individual ELF, PE and AG executables
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p dist/platforms/android dist/platforms/linux dist/platforms/windows dist/artifacts
 
           for abi in arm64-v8a armeabi-v7a x86 x86_64; do
-            install -D -m 0755 "build/android/$abi/titanium-smoke" \\
+            install -D -m 0755 "build/android/$abi/titanium-smoke" \
               "dist/platforms/android/$abi/titanium-smoke"
-            install -m 0755 "build/android/$abi/titanium-smoke" \\
-              "dist/artifacts/Android-EFL-$abi.EFL"
+            install -m 0755 "build/android/$abi/titanium-smoke" \
+              "dist/artifacts/Android-ELF-$abi.ELF"
           done
           for arch in armv7 arm64 x86 x86_64; do
-            install -D -m 0755 "build/platforms/linux/$arch/titanium-smoke" \\
+            install -D -m 0755 "build/platforms/linux/$arch/titanium-smoke" \
               "dist/platforms/linux/$arch/titanium-smoke"
-            install -m 0755 "build/platforms/linux/$arch/titanium-smoke" \\
-              "dist/artifacts/Linux-EFL-$arch.EFL"
+            install -m 0755 "build/platforms/linux/$arch/titanium-smoke" \
+              "dist/artifacts/Linux-ELF-$arch.ELF"
           done
           for arch in x86 x86_64; do
-            install -D -m 0755 "build/platforms/windows/$arch/titanium-smoke.exe" \\
+            install -D -m 0755 "build/platforms/windows/$arch/titanium-smoke.exe" \
               "dist/platforms/windows/$arch/titanium-smoke.exe"
-            install -m 0755 "build/platforms/windows/$arch/titanium-smoke.exe" \\
-              "dist/artifacts/Windows-$arch.PE"
+            install -m 0755 "build/platforms/windows/$arch/titanium-smoke.exe" \
+              "dist/artifacts/Windows-PE-$arch.PE"
           done
 
           python3 - <<'PY'
@@ -296,16 +296,16 @@ jobs:
 
           root = pathlib.Path("dist/artifacts")
           specs = [
-              ("Android", "armeabi-v7a", "ELF", "Android-EFL-armeabi-v7a.EFL"),
-              ("Android", "arm64-v8a", "ELF", "Android-EFL-arm64-v8a.EFL"),
-              ("Android", "x86", "ELF", "Android-EFL-x86.EFL"),
-              ("Android", "x86_64", "ELF", "Android-EFL-x86_64.EFL"),
-              ("Linux", "armv7", "ELF", "Linux-EFL-armv7.EFL"),
-              ("Linux", "arm64", "ELF", "Linux-EFL-arm64.EFL"),
-              ("Linux", "x86", "ELF", "Linux-EFL-x86.EFL"),
-              ("Linux", "x86_64", "ELF", "Linux-EFL-x86_64.EFL"),
-              ("Windows", "x86", "PE/COFF", "Windows-x86.PE"),
-              ("Windows", "x86_64", "PE/COFF", "Windows-x86_64.PE"),
+              ("Android", "armeabi-v7a", "ELF", "Android-ELF-armeabi-v7a.ELF"),
+              ("Android", "arm64-v8a", "ELF", "Android-ELF-arm64-v8a.ELF"),
+              ("Android", "x86", "ELF", "Android-ELF-x86.ELF"),
+              ("Android", "x86_64", "ELF", "Android-ELF-x86_64.ELF"),
+              ("Linux", "armv7", "ELF", "Linux-ELF-armv7.ELF"),
+              ("Linux", "arm64", "ELF", "Linux-ELF-arm64.ELF"),
+              ("Linux", "x86", "ELF", "Linux-ELF-x86.ELF"),
+              ("Linux", "x86_64", "ELF", "Linux-ELF-x86_64.ELF"),
+              ("Windows", "x86", "PE/COFF", "Windows-PE-x86.PE"),
+              ("Windows", "x86_64", "PE/COFF", "Windows-PE-x86_64.PE"),
           ]
           for platform, architecture, binary_format, filename in specs:
               path = root / filename
@@ -326,16 +326,39 @@ jobs:
                   "sha256": hashlib.sha256(data).hexdigest(),
               }
               path.with_suffix(".AG").write_text(
-                  json.dumps(metadata, indent=2) + "\\n", encoding="utf-8"
+                  json.dumps(metadata, indent=2) + "\n", encoding="utf-8"
               )
           expected = 8 + 2
-          if len(list(root.glob("*.EFL"))) != 8 or len(list(root.glob("*.PE"))) != 2:
-              raise SystemExit("Expected exactly 8 individual EFL files and 2 individual PE files.")
+          if len(list(root.glob("*.ELF"))) != 8 or len(list(root.glob("*.PE"))) != 2:
+              raise SystemExit("Expected exactly 8 individual ELF files and 2 individual PE files.")
           if len(list(root.glob("*.AG"))) != expected:
               raise SystemExit("Expected exactly 10 individual AG metadata files.")
           PY
 
-      - name: Upload individual cross-platform EFL, PE and AG files
+      - name: Publish generated executable card to job summary
+        if: success()
+        shell: bash
+        run: |
+          {
+            echo "## Titanium — executáveis gerados"
+            echo
+            echo "| Plataforma | Arquitetura | Arquivo | Formato |"
+            echo "|---|---|---|---|"
+            for file in dist/artifacts/*.ELF dist/artifacts/*.PE; do
+              test -s "$file"
+              name="${file##*/}"
+              case "$name" in
+                Android-*) platform=Android; arch="${name#Android-ELF-}"; arch="${arch%.ELF}"; format=ELF ;;
+                Linux-*) platform=Linux; arch="${name#Linux-ELF-}"; arch="${arch%.ELF}"; format=ELF ;;
+                Windows-*) platform=Windows; arch="${name#Windows-PE-}"; arch="${arch%.PE}"; format=PE ;;
+                *) echo "::error::Nome de artefato desconhecido: $name"; exit 1 ;;
+              esac
+              printf "| %s | %s | `%s` | %s |\\n" "$platform" "$arch" "$name" "$format"
+            done
+            echo
+            echo "Os arquivos são individuais; os manifestos .AG registram tamanho e SHA-256."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload generated cross-platform ELF, PE and AG files
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: titanium-platform-binaries
@@ -788,12 +811,12 @@ jobs:
           import pathlib
 
           root = pathlib.Path("platform-input")
-          efl = sorted(root.glob("*.EFL"))
+          efl = sorted(root.glob("*.ELF"))
           pe = sorted(root.glob("*.PE"))
           ag = sorted(root.glob("*.AG"))
           if len(efl) != 8 or len(pe) != 2 or len(ag) != 10:
               raise SystemExit(
-                  f"Expected 8 EFL, 2 PE and 10 AG files; got {len(efl)}, {len(pe)}, {len(ag)}"
+                  f"Expected 8 ELF, 2 PE and 10 AG files; got {len(efl)}, {len(pe)}, {len(ag)}"
               )
           for manifest in ag:
               metadata = json.loads(manifest.read_text(encoding="utf-8"))
@@ -809,15 +832,15 @@ jobs:
               if not data.startswith(magic):
                   raise SystemExit(f"Binary format mismatch: {artifact.name}")
           for abi in ("arm64-v8a", "armeabi-v7a", "x86", "x86_64"):
-              if not (root / f"Android-EFL-{abi}.EFL").is_file():
-                  raise SystemExit(f"Missing Android EFL: {abi}")
+              if not (root / f"Android-ELF-{abi}.ELF").is_file():
+                  raise SystemExit(f"Missing Android ELF: {abi}")
           for arch in ("armv7", "arm64", "x86", "x86_64"):
-              if not (root / f"Linux-EFL-{arch}.EFL").is_file():
-                  raise SystemExit(f"Missing Linux EFL: {arch}")
+              if not (root / f"Linux-ELF-{arch}.ELF").is_file():
+                  raise SystemExit(f"Missing Linux ELF: {arch}")
           for arch in ("x86", "x86_64"):
               if not (root / f"Windows-{arch}.PE").is_file():
                   raise SystemExit(f"Missing Windows PE: {arch}")
-          print("Verified 8 individual EFL, 2 individual PE and 10 AG metadata files.")
+          print("Verified 8 individual ELF, 2 individual PE and 10 AG metadata files.")
           PY
 
       - name: Build and verify OCI package without publishing
@@ -843,7 +866,7 @@ jobs:
           path: |
             release-input/titanium-*-linux-x86_64.tar.gz
             titanium-oci-image.tar
-            platform-input/*.EFL
+            platform-input/*.ELF
             platform-input/*.PE
             platform-input/*.AG
             SHA256SUMS
@@ -894,7 +917,7 @@ jobs:
           image = root / "titanium-oci-image.tar"
           platform_files = sorted(
               path for path in (root / "platform-input").iterdir()
-              if path.is_file() and path.suffix in {".EFL", ".PE", ".AG"}
+              if path.is_file() and path.suffix in {".ELF", ".PE", ".AG"}
           )
           if len(bundles) != 1:
               raise SystemExit(f"Expected exactly one Linux bundle, found {len(bundles)}")
@@ -1007,12 +1030,12 @@ jobs:
           import pathlib
 
           root = pathlib.Path("release-inspection/artifacts")
-          binaries = sorted(root.glob("*.EFL"))
+          binaries = sorted(root.glob("*.ELF"))
           pe_files = sorted(root.glob("*.PE"))
           manifests = sorted(root.glob("*.AG"))
           if len(binaries) != 8 or len(pe_files) != 2 or len(manifests) != 10:
               raise SystemExit(
-                  f"Expected 8 EFL, 2 PE and 10 AG files; "
+                  f"Expected 8 ELF, 2 PE and 10 AG files; "
                   f"found {len(binaries)}, {len(pe_files)} and {len(manifests)}"
               )
           for manifest_path in manifests:
@@ -1030,10 +1053,10 @@ jobs:
               expected_magic = bytes.fromhex("7f454c46") if metadata["binary_format"] == "ELF" else b"MZ"
               if not data.startswith(expected_magic):
                   raise SystemExit(f"Binary format mismatch: {artifact.name}")
-              expected_suffix = ".EFL" if metadata["binary_format"] == "ELF" else ".PE"
+              expected_suffix = ".ELF" if metadata["binary_format"] == "ELF" else ".PE"
               if artifact.suffix != expected_suffix:
                   raise SystemExit(f"Wrong artifact extension: {artifact.name}")
-          print("Validated 8 individual EFL, 2 individual PE and 10 AG SHA-256 manifests.")
+          print("Validated 8 individual ELF, 2 individual PE and 10 AG SHA-256 manifests.")
           PY
 
           BINARY="release-inspection/titanium/bin/titc"
@@ -1136,5 +1159,11 @@ jobs:
 
           Other platforms are not included until their own compatibility tests pass.
           EOF
-          gh release create "$VERSION" release-input/titanium-*-linux-x86_64.tar.gz SHA256SUMS \
+          mapfile -t RELEASE_ASSETS < <(
+            find platform-input -maxdepth 1 -type f \
+              \( -name "*.ELF" -o -name "*.PE" -o -name "*.AG" \) -print | sort
+          )
+          gh release create "$VERSION" \
+            release-input/titanium-*-linux-x86_64.tar.gz \
+            "${RELEASE_ASSETS[@]}" SHA256SUMS \
             --title "Titanium $VERSION" --notes-file "$NOTES"
