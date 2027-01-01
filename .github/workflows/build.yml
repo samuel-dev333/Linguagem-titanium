@@ -115,7 +115,7 @@ jobs:
 
       - name: Verify compiler version
         env:
-          PROJECT_VERSION: "1.26.18.11"
+          PROJECT_VERSION: "1.26.18.12"
         run: |
           set -euo pipefail
           test "$(./build/titc --version)" = "Titanium $PROJECT_VERSION"
@@ -335,13 +335,12 @@ jobs:
               raise SystemExit("Expected exactly 10 individual AG metadata files.")
           PY
 
-      - name: Publish generated executable card to job summary
+      - name: Display generated executable card inside workflow
         if: success()
         shell: bash
         run: |
           {
-            echo "## Titanium — executáveis gerados"
-            echo
+            echo "::group::Titanium — executáveis gerados"
             echo "| Plataforma | Arquitetura | Arquivo | Formato |"
             echo "|---|---|---|---|"
             for file in dist/artifacts/*.ELF dist/artifacts/*.PE; do
@@ -353,7 +352,23 @@ jobs:
                 Windows-*) platform=Windows; arch="${name#Windows-PE-}"; arch="${arch%.PE}"; format=PE ;;
                 *) echo "::error::Nome de artefato desconhecido: $name"; exit 1 ;;
               esac
-              printf "| %s | %s | `%s` | %s |\\n" "$platform" "$arch" "$name" "$format"
+              printf "| %s | %s | `%s` | %s |\n" "$platform" "$arch" "$name" "$format"
+            done
+            echo "::endgroup::"
+          }
+          {
+            echo "## Titanium — executáveis gerados"
+            echo
+            echo "| Plataforma | Arquitetura | Arquivo | Formato |"
+            echo "|---|---|---|---|"
+            for file in dist/artifacts/*.ELF dist/artifacts/*.PE; do
+              name="${file##*/}"
+              case "$name" in
+                Android-*) platform=Android; arch="${name#Android-ELF-}"; arch="${arch%.ELF}"; format=ELF ;;
+                Linux-*) platform=Linux; arch="${name#Linux-ELF-}"; arch="${arch%.ELF}"; format=ELF ;;
+                Windows-*) platform=Windows; arch="${name#Windows-PE-}"; arch="${arch%.PE}"; format=PE ;;
+              esac
+              printf "| %s | %s | `%s` | %s |\n" "$platform" "$arch" "$name" "$format"
             done
             echo
             echo "Os arquivos são individuais; os manifestos .AG registram tamanho e SHA-256."
@@ -906,6 +921,7 @@ jobs:
           sha256sum --check SHA256SUMS
           cd ..
           mkdir -p release-inspection
+          : > release-inspection/ldd-report.txt
           python3 - <<'PY'
           import json
           import pathlib
@@ -982,9 +998,9 @@ jobs:
           print(f"Validated {len(bundles)} compiler archive and OCI manifest.")
           PY
 
-          PLATFORM_ROOT="release-inspection/platforms"
+          PLATFORM_ROOT="release-inspection/artifacts"
           while IFS='|' read -r abi expected_class expected_machine interpreter; do
-            binary="$PLATFORM_ROOT/android/$abi/titanium-smoke"
+            binary="$PLATFORM_ROOT/Android-ELF-${abi}.ELF"
             test -s "$binary"
             header="$(readelf -h "$binary")"
             grep -Eq "Class:[[:space:]]+$expected_class" <<< "$header"
@@ -1003,7 +1019,7 @@ jobs:
           ANDROID_EXPECTED
 
           while IFS='|' read -r arch expected_class expected_machine; do
-            binary="$PLATFORM_ROOT/linux/$arch/titanium-smoke"
+            binary="$PLATFORM_ROOT/Linux-ELF-${arch}.ELF"
             test -s "$binary"
             header="$(readelf -h "$binary")"
             grep -Eq "Class:[[:space:]]+$expected_class" <<< "$header"
@@ -1016,7 +1032,7 @@ jobs:
           LINUX_EXPECTED
 
           while IFS='|' read -r arch expected_format; do
-            binary="$PLATFORM_ROOT/windows/$arch/titanium-smoke.exe"
+            binary="$PLATFORM_ROOT/Windows-PE-${arch}.PE"
             test -s "$binary"
             objdump -f "$binary" | grep -Fq "$expected_format"
           done <<'WINDOWS_EXPECTED'
