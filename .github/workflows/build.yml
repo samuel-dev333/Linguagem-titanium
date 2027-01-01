@@ -838,7 +838,7 @@ jobs:
               if not (root / f"Linux-ELF-{arch}.ELF").is_file():
                   raise SystemExit(f"Missing Linux ELF: {arch}")
           for arch in ("x86", "x86_64"):
-              if not (root / f"Windows-{arch}.PE").is_file():
+              if not (root / f"Windows-PE-{arch}.PE").is_file():
                   raise SystemExit(f"Missing Windows PE: {arch}")
           print("Verified 8 individual ELF, 2 individual PE and 10 AG metadata files.")
           PY
