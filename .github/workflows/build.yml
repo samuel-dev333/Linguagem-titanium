@@ -834,7 +834,7 @@ jobs:
             -t "$IMAGE:$VERSION" .
           docker run --rm "$IMAGE:$VERSION" --version
           docker save "$IMAGE:$VERSION" -o titanium-oci-image.tar
-          sha256sum release-input/titanium-*-linux-x86_64.tar.gz platform-input/titanium-platform-binaries-*.tar.gz titanium-oci-image.tar > SHA256SUMS
+          sha256sum release-input/titanium-*-linux-x86_64.tar.gz platform-input/*.ELF platform-input/*.PE platform-input/*.AG titanium-oci-image.tar > SHA256SUMS
 
       - name: Upload final verified release candidate
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -898,8 +898,8 @@ jobs:
           )
           if len(bundles) != 1:
               raise SystemExit(f"Expected exactly one Linux bundle, found {len(bundles)}")
-          if len(platform_files) != 30:
-              raise SystemExit(f"Expected 30 individual platform files, found {len(platform_files)}")
+          if len(platform_files) != 20:
+              raise SystemExit(f"Expected 20 individual platform files, found {len(platform_files)}")
           if not image.is_file() or image.stat().st_size == 0:
               raise SystemExit("OCI image archive is missing or empty")
 
