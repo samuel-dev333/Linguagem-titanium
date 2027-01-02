@@ -161,3 +161,20 @@ Há três níveis distintos:
 3. **Executável compatível:** o linker conclui usando sysroot e runtime corretos; o artefato é executado ou validado em ambiente correspondente.
 
 Não marque um destino como plenamente suportado apenas porque aparece em `titc targets` ou porque a emissão de Assembly funcionou. A matriz oficial só estará certificada depois de testes de linkedição e compatibilidade para cada ABI. O CI valida Linux x86/x86_64/ARMv7/ARM64, Android nas quatro ABIs NDK e Windows x86/x86_64; Windows ARM64 requer uma toolchain MinGW/LLVM dedicada.
+
+
+## Formatos de saída
+
+O comando `build` aceita `--format=elf` (ELF Linux/Android), `--format=pe` (PE/COFF Windows), `--format=bin` (raw binary via LLD), `--format=deb` (pacote Debian com ar + tar.zst) e `--format=appimage` (AppImage Type 2 com payload SquashFS/Zstandard).
+
+Exemplos:
+
+```sh
+titc build programa.ti --target linux-x86_64 --format=elf -o dist/programa
+titc build programa.ti --target windows-x86_64 --format=pe -o dist/programa.exe
+titc build programa.ti --target linux-x86_64 --format=bin -o dist/programa.bin
+titc build programa.ti --target linux-x86_64 --format=deb -o dist/titanium.deb
+TITANIUM_APPIMAGE_RUNTIME=/opt/appimage/runtime-x86_64 titc build programa.ti --target linux-x86_64 --format=appimage -o dist/titanium.AppImage
+```
+
+O empacotador C++ usa `tar`, `zstd`, `ar` e, para AppImage, `mksquashfs` disponíveis no PATH. São dependências de build/empacotamento, não do programa instalado. O runtime Type-2 oficial deve corresponder à arquitetura de destino e ser indicado por `TITANIUM_APPIMAGE_RUNTIME`. Sem runtime, o compilador falha explicitamente em vez de gerar um arquivo AppImage inválido.
