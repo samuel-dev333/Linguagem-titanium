@@ -152,9 +152,6 @@ int buildTarget(const titanium::Program& program, const std::string& moduleName,
                 const titanium::TargetConfig& target,
                 titanium::LinkerConfig linker, const std::string& format) {
     if (!prepareOutputDirectory(outputPath)) return 2;
-    std::filesystem::path binaryPath = outputPath;
-    if (effectiveFormat == "deb" || effectiveFormat == "appimage") binaryPath += ".payload";
-    if (effectiveFormat == "bin") linker.arguments.push_back("--oformat=binary");
     const std::string resolvedTriple = target.triple.empty()
         ? std::string{} : titanium::TargetMachine::resolveTriple(target.triple);
     const std::string effectiveTriple = resolvedTriple.empty()
@@ -162,6 +159,9 @@ int buildTarget(const titanium::Program& program, const std::string& moduleName,
     const llvm::Triple effectiveTarget(effectiveTriple);
     const std::string effectiveFormat = format == "auto"
         ? (isWindowsTarget(effectiveTriple) ? "pe" : "elf") : format;
+    std::filesystem::path binaryPath = outputPath;
+    if (effectiveFormat == "deb" || effectiveFormat == "appimage") binaryPath += ".payload";
+    if (effectiveFormat == "bin") linker.arguments.push_back("--oformat=binary");
     if (effectiveFormat == "pe" && !isWindowsTarget(effectiveTriple)) {
         std::cerr << "Erro: --format=pe exige um target Windows.\\n";
         return 2;
