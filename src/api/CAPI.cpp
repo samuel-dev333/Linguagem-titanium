@@ -32,6 +32,7 @@ TITANIUM_ABI_Status validateBytes(TITANIUM_ABI_BytesView source,
                                   TITANIUM_ABI_MutableBytes errorBuffer,
                                   uint64_t* errorRequired) noexcept {
     if (errorRequired != nullptr) *errorRequired = 0;
+    if (errorBuffer.data != nullptr && errorBuffer.capacity != 0) errorBuffer.data[0] = 0;
     if ((source.data == nullptr && source.size != 0) ||
         (errorBuffer.data == nullptr && errorBuffer.capacity != 0) ||
         source.size > static_cast<uint64_t>(std::numeric_limits<size_t>::max())) {
@@ -72,7 +73,7 @@ titanium_abi_get_version(TITANIUM_ABI_VersionInfo* info) {
     const uint32_t callerSize = info->struct_size;
     constexpr uint32_t minimumSize =
         static_cast<uint32_t>(offsetof(TITANIUM_ABI_VersionInfo, abi_major) +
-                              sizeof(TITANIUM_ABI_VersionInfo::abi_major));
+                              sizeof(uint32_t));
     if (callerSize < minimumSize) return TITANIUM_ABI_BUFFER_TOO_SMALL;
 
     TITANIUM_ABI_VersionInfo current{};
