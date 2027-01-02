@@ -3,6 +3,7 @@
 
 #include <array>
 #include <cstdint>
+#include <cstdio>
 
 extern "C" JNIEXPORT jstring JNICALL
 Java_org_titanium_NativeTitanium_version(JNIEnv* env, jclass) {
