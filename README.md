@@ -13,12 +13,12 @@ Titanium é uma linguagem de programação de sistemas em desenvolvimento. Seu c
 | Build | CMake + Ninja |
 | CI | [![Titanium CI](https://github.com/samuel-dev333/Linguagem-titanium/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/samuel-dev333/Linguagem-titanium/actions/workflows/build.yml) |
 | Default branch | main |
-| Latest commit | [2757f7d](https://github.com/samuel-dev333/Linguagem-titanium/commit/2757f7d) — docs: update project dashboard (2027-01-02) |
+| Latest commit | [6bb32ec](https://github.com/samuel-dev333/Linguagem-titanium/commit/6bb32ec) — fix(ci): prevent shell command substitution in artifact summary (2027-01-02) |
 | Dashboard date (Brasília) | 2027-01-02 |
-| Horário de Brasília (24 horas) | `06:41:25 (BRT)` |
-| Horário de Brasília (12 horas) | `6:41:25 AM (BRT)` |
+| Horário de Brasília (24 horas) | `11:23:06 (BRT)` |
+| Horário de Brasília (12 horas) | `11:23:06 AM (BRT)` |
 
-[Workflow run that updated this dashboard](https://github.com/samuel-dev333/Linguagem-titanium/actions/runs/53279808662).
+[Workflow run that updated this dashboard](https://github.com/samuel-dev333/Linguagem-titanium/actions/runs/53309514206).
 <!-- TITANIUM-DASHBOARD:END -->
 
 ## Sintaxe inicial
