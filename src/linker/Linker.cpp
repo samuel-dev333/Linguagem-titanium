@@ -5,6 +5,7 @@
 #include <llvm/Support/FileSystem.h>
 #include <llvm/Support/Program.h>
 
+#include <algorithm>
 #include <cstdlib>
 #include <filesystem>
 #include <optional>
@@ -77,6 +78,11 @@ void Linker::linkExecutable(const std::string& objectPath,
     storage.push_back(linkerPath);
     const std::string linkerName = std::filesystem::path(linkerPath).filename().string();
     const bool isClangDriver = linkerName.find("clang") != std::string::npos;
+    const bool rawBinary = std::find(config.arguments.begin(), config.arguments.end(), "--oformat=binary") != config.arguments.end();
+    if (rawBinary && !isClangDriver && linkerName.find("ld.lld") == std::string::npos) {
+        throw std::runtime_error("Linker: --oformat=binary requer Clang/LLD ou ld.lld.");
+    }
+    if (rawBinary && isClangDriver) storage.push_back("-fuse-ld=lld");
     if (isClangDriver && !config.targetTriple.empty()) {
         storage.push_back("--target=" + config.targetTriple);
     }
