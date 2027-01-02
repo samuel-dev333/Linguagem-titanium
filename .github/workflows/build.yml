@@ -363,7 +363,7 @@ jobs:
                 Windows-*) platform=Windows; arch="${name#Windows-PE-}"; arch="${arch%.PE}"; format=PE ;;
                 *) echo "::error::Nome de artefato desconhecido: $name"; exit 1 ;;
               esac
-              printf "| %s | %s | \`%s\` | %s |\n" "$platform" "$arch" "$name" "$format"
+              printf "| %s | %s | %s | %s |\n" "$platform" "$arch" "$name" "$format"
             done
             echo "::endgroup::"
           }
@@ -379,7 +379,7 @@ jobs:
                 Linux-*) platform=Linux; arch="${name#Linux-ELF-}"; arch="${arch%.ELF}"; format=ELF ;;
                 Windows-*) platform=Windows; arch="${name#Windows-PE-}"; arch="${arch%.PE}"; format=PE ;;
               esac
-              printf "| %s | %s | `%s` | %s |\n" "$platform" "$arch" "$name" "$format"
+              printf "| %s | %s | %s | %s |\n" "$platform" "$arch" "$name" "$format"
             done
             echo
             echo "Os arquivos são individuais; os manifestos .AG registram tamanho e SHA-256."
