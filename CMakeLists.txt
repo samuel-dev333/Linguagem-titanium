@@ -94,6 +94,18 @@ target_include_directories(titanium_ffi PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/inclu
 target_compile_definitions(titanium_ffi PRIVATE TITANIUM_VERSION="${PROJECT_VERSION}")
 set_target_properties(titanium_ffi PROPERTIES OUTPUT_NAME titanium)
 
+if(ANDROID)
+    add_library(titanium_jni SHARED src/ffi/JniBridge.cpp)
+    target_link_libraries(titanium_jni PRIVATE titanium_ffi)
+elseif(DEFINED ENV{JAVA_HOME})
+    find_package(JNI QUIET)
+    if(JNI_FOUND)
+        add_library(titanium_jni SHARED src/ffi/JniBridge.cpp)
+        target_include_directories(titanium_jni PRIVATE ${JNI_INCLUDE_DIRS})
+        target_link_libraries(titanium_jni PRIVATE titanium_ffi ${JNI_LIBRARIES})
+    endif()
+endif()
+
 add_executable(titc src/main.cpp)
 target_link_libraries(titc PRIVATE titanium_frontend)
 target_compile_definitions(titc PRIVATE TITANIUM_VERSION="${PROJECT_VERSION}")
