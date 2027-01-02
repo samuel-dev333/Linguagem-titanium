@@ -40,7 +40,7 @@ jobs:
       - name: Install build utilities
         run: |
           sudo apt-get update
-          sudo apt-get install --yes ninja-build zstd squashfs-tools binutils curl ca-certificates
+          sudo apt-get install --yes ninja-build zstd squashfs-tools binutils tar curl ca-certificates
 
       - name: Install official stable CMake 4.5.2
         shell: bash
@@ -352,7 +352,7 @@ jobs:
                 Windows-*) platform=Windows; arch="${name#Windows-PE-}"; arch="${arch%.PE}"; format=PE ;;
                 *) echo "::error::Nome de artefato desconhecido: $name"; exit 1 ;;
               esac
-              printf "| %s | %s | `%s` | %s |\n" "$platform" "$arch" "$name" "$format"
+              printf "| %s | %s | \`%s\` | %s |\n" "$platform" "$arch" "$name" "$format"
             done
             echo "::endgroup::"
           }
@@ -409,6 +409,26 @@ jobs:
           test -s build/titanium-smoke.AppImage
           test -x build/titanium-smoke.AppImage
           file build/titanium-smoke.AppImage | grep -Fq ELF
+
+      - name: Assemble security-scannable release candidate
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          install -m 0755 build/titanium-smoke.bin dist/artifacts/Titanium-linux-x86_64.bin
+          install -m 0644 build/titanium-smoke.deb dist/artifacts/Titanium-linux-x86_64.deb
+          install -m 0755 build/titanium-smoke.AppImage dist/artifacts/Titanium-linux-x86_64.AppImage
+          tar -czf dist/titanium-release-candidate.tar.gz -C dist/artifacts .
+          test -s dist/titanium-release-candidate.tar.gz
+          tar -tzf dist/titanium-release-candidate.tar.gz >/dev/null
+      - name: Upload security-scannable release candidate
+        if: success()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: titanium-release-candidate
+          path: dist/titanium-release-candidate.tar.gz
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Validate explicit Clang target and sysroot linker options
         run: |
@@ -760,16 +780,14 @@ jobs:
       contents: read
       pull-requests: write
       security-events: write
-    uses: samuel-dev333/Workflow-Security/.github/workflows/security.yml@c5967bec8384bd65f4f8e7e13b4b0e99b6a19f25
+    uses: samuel-dev333/Workflow-Security/.github/workflows/security.yml@48bd11d92e801d2ba9d05ddb772fec427c180844
     with:
       scan_source: true
       scan_artifact: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
          (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v1.27.')) ||
          (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') }}
       artifact_name: titanium-release-candidate
-      artifact_image_required: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
-         (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v1.27.')) ||
-         (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') }}
+      artifact_image_required: false
       enable_codeql: true
       trivy_ignore_file: .trivyignore
       upstream_results: ${{ toJSON(needs) }}
