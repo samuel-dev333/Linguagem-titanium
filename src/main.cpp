@@ -59,7 +59,8 @@ void printUsage() {
         << "  --features <lista>          Recursos LLVM (ex.: +neon)\n"
         << "  --sysroot <diretório>       Sysroot para a linkedição cruzada\n"
         << "  --linker <executável>       Driver/linker explícito\n"
-        << "  --linker-arg <argumento>    Argumento adicional (pode repetir)\n";
+        << "  --linker-arg <argumento>    Argumento adicional (pode repetir)\n"
+        << "  --format <elf|pe|bin|deb|appimage> Formato final do build\n";
 }
 
 bool parseProgram(const std::filesystem::path& inputPath,
