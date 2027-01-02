@@ -94,7 +94,7 @@ void PackageBuilder::createDeb(const std::string& binaryPath,
         run("tar", {"-C", root.string(), "-cf", dataTar.string(), "usr"});
         run("zstd", {"-q", "-T0", "-3", "-f", controlTar.string(), "-o",
                      (root / "control.tar.zst").string()});
-        run("zstd", {"-q", "-T0", "-19", "-f", dataTar.string(), "-o",
+        run("zstd", {"-q", "-T0", "-3", "-f", dataTar.string(), "-o",
                      (root / "data.tar.zst").string()});
         std::ofstream(root / "debian-binary") << "2.0\n";
         run("ar", {"rcs", outputPath, (root / "debian-binary").string(),
