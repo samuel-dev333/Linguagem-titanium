@@ -60,7 +60,6 @@ else()
 endif()
 
 add_library(titanium_frontend
-    src/api/CAPI.cpp
     src/lexer/Lexer.cpp
     src/parser/Parser.cpp
     src/modules/ModuleLoader.cpp
@@ -89,11 +88,19 @@ target_compile_definitions(titanium_frontend PRIVATE
     TITANIUM_STDLIB_INSTALL_DIR="${CMAKE_INSTALL_FULL_DATADIR}/titanium/std"
 )
 
+add_library(titanium_ffi SHARED src/api/CAPI.cpp)
+target_link_libraries(titanium_ffi PRIVATE titanium_frontend)
+target_include_directories(titanium_ffi PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_compile_definitions(titanium_ffi PRIVATE TITANIUM_VERSION="${PROJECT_VERSION}")
+set_target_properties(titanium_ffi PROPERTIES OUTPUT_NAME titanium)
+
 add_executable(titc src/main.cpp)
 target_link_libraries(titc PRIVATE titanium_frontend)
 target_compile_definitions(titc PRIVATE TITANIUM_VERSION="${PROJECT_VERSION}")
 
 install(TARGETS titc RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(TARGETS titanium_ffi LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR} ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR} RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES include/titanium/CAPI.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/titanium)
 install(FILES std/biblioteca.ti DESTINATION ${CMAKE_INSTALL_DATADIR}/titanium/std)
 
 include(CTest)
@@ -108,7 +115,7 @@ if(BUILD_TESTING)
 
     add_executable(titanium_c_api_tests tests/c_api_tests.c)
     set_target_properties(titanium_c_api_tests PROPERTIES LINKER_LANGUAGE CXX)
-    target_link_libraries(titanium_c_api_tests PRIVATE titanium_frontend)
+    target_link_libraries(titanium_c_api_tests PRIVATE titanium_ffi)
     add_test(NAME titanium_c_api_tests COMMAND titanium_c_api_tests)
 
     add_executable(titanium_module_loader_tests tests/module_loader_tests.cpp)
