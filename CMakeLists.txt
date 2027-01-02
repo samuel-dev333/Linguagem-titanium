@@ -29,7 +29,7 @@ else()
         list(FIND LLVM_TARGETS_TO_BUILD "${REQUIRED_TARGET}" REQUIRED_TARGET_INDEX)
         if(REQUIRED_TARGET_INDEX EQUAL -1)
             message(FATAL_ERROR
-                "LLVM precisa incluir os backends X86, ARM e AArch64. "
+                "LLVM precisa incluir os backends X86, ARM, AArch64, RISCV e WebAssembly. "
                 "Ausente: ${REQUIRED_TARGET}. Reconfigure LLVM com "
                 "Defina LLVM_TARGETS_TO_BUILD para incluir X86, ARM, AArch64, RISCV e WebAssembly (ou all).")
         endif()
