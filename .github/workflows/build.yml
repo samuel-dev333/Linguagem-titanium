@@ -133,6 +133,17 @@ jobs:
           test -s build/teste.s
           grep -q 'main:' build/teste.s
 
+      - name: Verify TABI 27 exports and Python FFI
+        shell: bash
+        run: |
+          set -euo pipefail
+          library="$(find build -name 'libtitanium.so*' -print -quit)"
+          test -n "$library"
+          nm -D --defined-only "$library" | grep -F titanium_abi_get_version
+          nm -D --defined-only "$library" | grep -F titanium_abi_validate_source
+          TITANIUM_LIBRARY="$library" PYTHONPATH=bindings/python \
+            python3 -m unittest -v test_titanium
+
       - name: Build and execute native smoke test
         run: |
           ./build/titc build tests/teste.ti -o build/titanium-smoke
