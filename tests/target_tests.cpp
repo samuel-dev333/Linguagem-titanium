@@ -65,7 +65,8 @@ int validateElfObject(const std::string& alias,
                   << ", machine=" << machine << ")\n";
         return 2;
     }
-    return 0;\n}
+    return 0;
+}
 
 
 int validateWasmObject() {
