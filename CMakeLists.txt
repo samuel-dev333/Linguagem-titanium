@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.31...4.5)
-project(Titanium VERSION 1.26.18.13 LANGUAGES C CXX ASM)
+project(Titanium VERSION 1.27.18.13 LANGUAGES C CXX ASM)
 
 include(GNUInstallDirs)
 
@@ -19,19 +19,19 @@ message(STATUS "LLVM targets built: ${LLVM_TARGETS_TO_BUILD}")
 
 add_definitions(${LLVM_DEFINITIONS})
 
-# A matriz oficial usa os backends X86, ARM e AArch64.
-# Uma instalação LLVM configurada com "all" é suportada também.
+# Matriz multi-arquitetura: X86, ARM, AArch64, RISCV e WebAssembly.
+# Uma instalação LLVM configurada com "all" também é suportada.
 if("${LLVM_TARGETS_TO_BUILD}" STREQUAL "all")
     set(TITANIUM_LLVM_TARGET_INITIALIZERS_ALL ON)
     llvm_map_components_to_libnames(TITANIUM_LLVM_LIBS all)
 else()
-    foreach(REQUIRED_TARGET IN ITEMS X86 ARM AArch64)
+    foreach(REQUIRED_TARGET IN ITEMS X86 ARM AArch64 RISCV WebAssembly)
         list(FIND LLVM_TARGETS_TO_BUILD "${REQUIRED_TARGET}" REQUIRED_TARGET_INDEX)
         if(REQUIRED_TARGET_INDEX EQUAL -1)
             message(FATAL_ERROR
                 "LLVM precisa incluir os backends X86, ARM e AArch64. "
                 "Ausente: ${REQUIRED_TARGET}. Reconfigure LLVM com "
-                "Defina LLVM_TARGETS_TO_BUILD para incluir X86, ARM e AArch64 (ou all).")
+                "Defina LLVM_TARGETS_TO_BUILD para incluir X86, ARM, AArch64, RISCV e WebAssembly (ou all).")
         endif()
     endforeach()
 
@@ -54,6 +54,8 @@ else()
         X86
         ARM
         AArch64
+        RISCV
+        WebAssembly
     )
 endif()
 
