@@ -78,6 +78,7 @@ target_include_directories(titanium_frontend
         ${LLVM_INCLUDE_DIRS}
 )
 
+set_target_properties(titanium_frontend PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_link_libraries(titanium_frontend PUBLIC ${TITANIUM_LLVM_LIBS})
 if(TITANIUM_LLVM_TARGET_INITIALIZERS_ALL)
     target_compile_definitions(titanium_frontend PRIVATE TITANIUM_LLVM_ALL_TARGETS)
@@ -92,7 +93,12 @@ add_library(titanium_ffi SHARED src/api/CAPI.cpp)
 target_link_libraries(titanium_ffi PRIVATE titanium_frontend)
 target_include_directories(titanium_ffi PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_definitions(titanium_ffi PRIVATE TITANIUM_VERSION="${PROJECT_VERSION}")
-set_target_properties(titanium_ffi PROPERTIES OUTPUT_NAME titanium)
+set_target_properties(titanium_ffi PROPERTIES
+    OUTPUT_NAME titanium
+    WINDOWS_EXPORT_ALL_SYMBOLS ON
+    VERSION ${PROJECT_VERSION}
+    SOVERSION 1
+)
 
 if(ANDROID)
     add_library(titanium_jni SHARED src/ffi/JniBridge.cpp)
