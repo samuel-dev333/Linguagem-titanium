@@ -92,7 +92,7 @@ target_compile_definitions(titanium_frontend PRIVATE
 add_library(titanium_ffi SHARED src/api/CAPI.cpp)
 target_link_libraries(titanium_ffi PRIVATE titanium_frontend)
 target_include_directories(titanium_ffi PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
-target_compile_definitions(titanium_ffi PRIVATE TITANIUM_VERSION="${PROJECT_VERSION}")
+target_compile_definitions(titanium_ffi PRIVATE TITANIUM_VERSION="${PROJECT_VERSION}" TITANIUM_ABI_BUILD=1)
 set_target_properties(titanium_ffi PROPERTIES
     OUTPUT_NAME titanium
     WINDOWS_EXPORT_ALL_SYMBOLS ON
