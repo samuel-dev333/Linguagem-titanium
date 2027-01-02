@@ -1198,6 +1198,22 @@ jobs:
             exit 1
           fi
 
+      - name: Build and validate AppImage with pinned official runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          runtime="$RUNNER_TEMP/runtime-x86_64"
+          curl --fail --location --retry 3 \
+            "https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64" \
+            --output "$runtime"
+          echo "617aa77314d57c8b8e4fae9c3f0b35af7b30d5529cb69e98f64f92510ed98a46  $runtime" | sha256sum --check -
+          chmod 0755 "$runtime"
+          TITANIUM_APPIMAGE_RUNTIME="$runtime" ./build/titc build tests/teste.ti \
+            --target linux-x86_64 --format=appimage -o build/titanium-smoke.AppImage
+          test -s build/titanium-smoke.AppImage
+          test -x build/titanium-smoke.AppImage
+          file build/titanium-smoke.AppImage | grep -Fq ELF
+
       - name: Validate explicit Clang target and sysroot linker options
         run: |
           set -euo pipefail
