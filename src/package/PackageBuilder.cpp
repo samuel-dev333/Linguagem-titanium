@@ -3,6 +3,7 @@
 #include <llvm/ADT/SmallVector.h>
 #include <llvm/ADT/StringRef.h>
 #include <llvm/Support/Program.h>
+#include <llvm/Support/Error.h>
 
 #include <chrono>
 #include <cstdlib>
@@ -22,15 +23,24 @@ std::string env(const char* name) {
 }
 
 void run(const std::string& executable, const std::vector<std::string>& args) {
+    auto resolved = llvm::sys::findProgramByName(executable);
+    if (!resolved) {
+        const std::string reason = llvm::toString(resolved.takeError());
+        throw std::runtime_error("PackageBuilder: executável '" + executable +
+            "' não encontrado no PATH (" + reason + ").");
+    }
+
+    const std::string program = *resolved;
     llvm::SmallVector<llvm::StringRef, 16> refs;
-    refs.emplace_back(executable);
+    refs.emplace_back(program);
     for (const auto& arg : args) refs.emplace_back(arg);
+
     std::string error;
     bool failed = false;
     const int code = llvm::sys::ExecuteAndWait(
-        executable, refs, std::nullopt, {}, 0, 0, &error, &failed);
+        program, refs, std::nullopt, {}, 0, 0, &error, &failed);
     if (failed || code != 0) {
-        throw std::runtime_error("PackageBuilder: " + executable +
+        throw std::runtime_error("PackageBuilder: " + program +
             " falhou (" + (error.empty() ? std::to_string(code) : error) + ")");
     }
 }
