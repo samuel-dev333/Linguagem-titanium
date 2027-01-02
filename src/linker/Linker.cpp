@@ -89,7 +89,13 @@ void Linker::linkExecutable(const std::string& objectPath,
     if (!sysroot.empty()) {
         storage.push_back("--sysroot=" + sysroot);
     }
-    storage.insert(storage.end(), config.arguments.begin(), config.arguments.end());
+    for (const auto& argument : config.arguments) {
+        if (argument == "--oformat=binary" && isClangDriver) {
+            storage.push_back("-Wl,--oformat=binary");
+        } else {
+            storage.push_back(argument);
+        }
+    }
     storage.push_back(objectPath);
     storage.push_back("-o");
     storage.push_back(outputPath);
