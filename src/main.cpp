@@ -266,6 +266,8 @@ bool parseArguments(int argc, char* argv[], CliOptions& options) {
         } else if (argument == "--linker-arg") {
             if (!readOptionValue(index, argc, argv, argument, value)) return false;
             options.linker.arguments.push_back(value);
+        } else if (argument == "--oformat=binary") {
+            options.linker.arguments.push_back(argument);
         } else if (argument.rfind("--target=", 0) == 0) {
             options.target.triple = argument.substr(9);
         } else if (argument.rfind("--cpu=", 0) == 0) {
