@@ -96,8 +96,8 @@ target_compile_definitions(titanium_ffi PRIVATE TITANIUM_VERSION="${PROJECT_VERS
 set_target_properties(titanium_ffi PROPERTIES
     OUTPUT_NAME titanium
     WINDOWS_EXPORT_ALL_SYMBOLS ON
-    VERSION ${PROJECT_VERSION}
-    SOVERSION 1
+    VERSION 27.0.0
+    SOVERSION 27
 )
 
 if(ANDROID)
@@ -118,7 +118,8 @@ target_compile_definitions(titc PRIVATE TITANIUM_VERSION="${PROJECT_VERSION}")
 
 install(TARGETS titc RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(TARGETS titanium_ffi LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR} ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR} RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-install(FILES include/titanium/CAPI.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/titanium)
+install(FILES include/titanium/CAPI.h include/titanium/Titanium.hpp DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/titanium)
+add_library(Titanium::ABI ALIAS titanium_ffi)
 install(FILES std/biblioteca.ti DESTINATION ${CMAKE_INSTALL_DATADIR}/titanium/std)
 
 include(CTest)
