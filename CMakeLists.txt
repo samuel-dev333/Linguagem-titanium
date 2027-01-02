@@ -131,6 +131,10 @@ if(BUILD_TESTING)
     target_link_libraries(titanium_memory_checker_tests PRIVATE titanium_frontend)
     add_test(NAME titanium_memory_checker_tests COMMAND titanium_memory_checker_tests)
 
+    add_executable(titanium_cpp_abi_tests tests/abi/cpp_wrapper_tests.cpp)
+    target_link_libraries(titanium_cpp_abi_tests PRIVATE titanium_ffi)
+    add_test(NAME titanium_cpp_abi_tests COMMAND titanium_cpp_abi_tests)
+
     add_executable(titanium_c_api_tests tests/c_api_tests.c)
     set_target_properties(titanium_c_api_tests PROPERTIES LINKER_LANGUAGE CXX)
     target_link_libraries(titanium_c_api_tests PRIVATE titanium_ffi)
