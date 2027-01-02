@@ -38,7 +38,7 @@ struct CliOptions {
     bool hasOutput = false;
     bool hasCpu = false;
     bool hasFeatures = false;
-    std::string format = "elf";
+    std::string format = "auto";
     titanium::TargetConfig target;
     titanium::LinkerConfig linker;
 };
@@ -153,18 +153,20 @@ int buildTarget(const titanium::Program& program, const std::string& moduleName,
                 titanium::LinkerConfig linker, const std::string& format) {
     if (!prepareOutputDirectory(outputPath)) return 2;
     std::filesystem::path binaryPath = outputPath;
-    if (format == "deb" || format == "appimage") binaryPath += ".payload";
-    if (format == "bin") linker.arguments.push_back("--oformat=binary");
+    if (effectiveFormat == "deb" || effectiveFormat == "appimage") binaryPath += ".payload";
+    if (effectiveFormat == "bin") linker.arguments.push_back("--oformat=binary");
     const std::string resolvedTriple = target.triple.empty()
         ? std::string{} : titanium::TargetMachine::resolveTriple(target.triple);
     const std::string effectiveTriple = resolvedTriple.empty()
         ? llvm::sys::getDefaultTargetTriple() : resolvedTriple;
     const llvm::Triple effectiveTarget(effectiveTriple);
-    if (format == "pe" && !isWindowsTarget(effectiveTriple)) {
+    const std::string effectiveFormat = format == "auto"
+        ? (isWindowsTarget(effectiveTriple) ? "pe" : "elf") : format;
+    if (effectiveFormat == "pe" && !isWindowsTarget(effectiveTriple)) {
         std::cerr << "Erro: --format=pe exige um target Windows.\\n";
         return 2;
     }
-    if ((format == "elf" || format == "deb" || format == "appimage") &&
+    if ((effectiveFormat == "elf" || effectiveFormat == "deb" || effectiveFormat == "appimage") &&
         isWindowsTarget(effectiveTriple)) {
         std::cerr << "Erro: formato selecionado exige um target ELF, não Windows.\\n";
         return 2;
@@ -207,7 +209,7 @@ int buildTarget(const titanium::Program& program, const std::string& moduleName,
             std::cerr << "Aviso: não foi possível remover o objeto temporário '"
                       << objectPath.string() << "': " << removeError.message() << '\n';
         }
-        if (format == "deb") {
+        if (effectiveFormat == "deb") {
             std::string arch = "amd64";
             if (effectiveTriple.find("aarch64") != std::string::npos) arch = "arm64";
             else if (effectiveTriple.find("armv7") != std::string::npos) arch = "armhf";
@@ -217,12 +219,12 @@ int buildTarget(const titanium::Program& program, const std::string& moduleName,
             titanium::PackageBuilder::createDeb(binaryPath.string(), outputPath.string(),
                 "titanium", TITANIUM_VERSION, arch);
             std::filesystem::remove(binaryPath);
-        } else if (format == "appimage") {
+        } else if (effectiveFormat == "appimage") {
             titanium::PackageBuilder::createAppImage(binaryPath.string(),
                 outputPath.string(), "titanium");
             std::filesystem::remove(binaryPath);
         }
-        std::cout << "Artefato gerado (" << format << "): " << outputPath.string() << '\n';
+        std::cout << "Artefato gerado (" << effectiveFormat << "): " << outputPath.string() << '\n';
         return 0;
     } catch (const std::exception& exception) {
         std::error_code removeError;
@@ -327,13 +329,13 @@ bool parseArguments(int argc, char* argv[], CliOptions& options) {
     }
 
     if (options.input.empty()) return false;
-    if (options.format != "elf" && options.format != "pe" &&
+    if (options.format != "auto" && options.format != "elf" && options.format != "pe" &&
         options.format != "bin" && options.format != "deb" &&
         options.format != "appimage") {
         std::cerr << "Erro: formato deve ser elf, pe, bin, deb ou appimage.\n";
         return false;
     }
-    if (options.command != Command::Build && options.format != "elf") {
+    if (options.command != Command::Build && options.format != "auto") {
         std::cerr << "Erro: --format só pode ser usado com build.\n";
         return false;
     }
