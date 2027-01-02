@@ -115,7 +115,7 @@ jobs:
 
       - name: Verify compiler version
         env:
-          PROJECT_VERSION: "1.26.18.12"
+          PROJECT_VERSION: "1.27.18.13"
         run: |
           set -euo pipefail
           test "$(./build/titc --version)" = "Titanium $PROJECT_VERSION"
@@ -142,7 +142,7 @@ jobs:
           test "$output" = "$expected"
           printf 'Native executable output:\n%s\n' "$output"
 
-      - name: Validate LLVM code generation for all eleven target aliases
+      - name: Validate LLVM code generation for all thirteen target aliases
         shell: bash
         run: |
           set -euo pipefail
