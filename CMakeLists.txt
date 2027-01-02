@@ -69,6 +69,7 @@ add_library(titanium_frontend
     src/codegen/Optimizer.cpp
     src/codegen/LLVMOptimizer.cpp
     src/linker/Linker.cpp
+    src/package/PackageBuilder.cpp
     src/semantic/MemoryChecker.cpp
 )
 
