@@ -159,6 +159,15 @@ int buildTarget(const titanium::Program& program, const std::string& moduleName,
     const std::string effectiveTriple = resolvedTriple.empty()
         ? llvm::sys::getDefaultTargetTriple() : resolvedTriple;
     const llvm::Triple effectiveTarget(effectiveTriple);
+    if (format == "pe" && !isWindowsTarget(effectiveTriple)) {
+        std::cerr << "Erro: --format=pe exige um target Windows.\\n";
+        return 2;
+    }
+    if ((format == "elf" || format == "deb" || format == "appimage") &&
+        isWindowsTarget(effectiveTriple)) {
+        std::cerr << "Erro: formato selecionado exige um target ELF, não Windows.\\n";
+        return 2;
+    }
     if (linker.targetTriple.empty()) linker.targetTriple = resolvedTriple;
 
     // Android executables must be position-independent (PIE), including
@@ -403,6 +412,12 @@ int main(int argc, char* argv[]) {
 #else
                 if (isWindowsTarget(triple)) outputPath += ".exe";
 #endif
+            }
+            if (!options.hasOutput) {
+                if (options.format == "deb") outputPath += ".deb";
+                else if (options.format == "appimage") outputPath += ".AppImage";
+                else if (options.format == "bin") outputPath += ".bin";
+                else if (options.format == "pe" && outputPath.extension() != ".exe") outputPath += ".exe";
             }
             return buildTarget(program, options.input.stem().string(), outputPath,
                                options.target, options.linker, options.format);
