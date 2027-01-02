@@ -65,7 +65,7 @@ int validateElfObject(const std::string& alias,
                   << ", machine=" << machine << ")\n";
         return 2;
     }
-    const int riscvResult = validateElfObject("linux-riscv64", 2, 243);\n    if (riscvResult != 0) return 20 + riscvResult;\n    const int wasmResult = validateWasmObject();\n    if (wasmResult != 0) return 30 + wasmResult;\n    return 0;\n}
+    return 0;\n}
 
 
 int validateWasmObject() {
@@ -84,7 +84,7 @@ int validateWasmObject() {
     try {
         titanium::TargetMachine::emitObject(module, outputPath.string(), config);
     } catch (const std::exception& error) {
-        std::cerr << "target_tests: falha WebAssembly: " << error.what() << '\\n';
+        std::cerr << "target_tests: falha WebAssembly: " << error.what() << '\n';
         return 1;
     }
     unsigned char magic[4] = {};
@@ -95,7 +95,7 @@ int validateWasmObject() {
     input.close();
     std::filesystem::remove(outputPath, removeError);
     if (!valid) {
-        std::cerr << "target_tests: cabeçalho WebAssembly inválido\\n";
+        std::cerr << "target_tests: cabeçalho WebAssembly inválido\n";
         return 2;
     }
     return 0;
@@ -159,5 +159,9 @@ int main() {
     const int linuxArmv7Result = validateElfObject("linux-armv7", 1, 40);
     if (linuxArmv7Result != 0) return 6 + linuxArmv7Result;
 
+    const int riscvResult = validateElfObject("linux-riscv64", 2, 243);
+    if (riscvResult != 0) return 20 + riscvResult;
+    const int wasmResult = validateWasmObject();
+    if (wasmResult != 0) return 30 + wasmResult;
     return 0;
 }
