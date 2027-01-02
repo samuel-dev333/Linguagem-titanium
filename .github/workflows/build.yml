@@ -40,7 +40,7 @@ jobs:
       - name: Install build utilities
         run: |
           sudo apt-get update
-          sudo apt-get install --yes ninja-build zstd curl ca-certificates
+          sudo apt-get install --yes ninja-build zstd squashfs-tools binutils curl ca-certificates
 
       - name: Install official stable CMake 4.5.2
         shell: bash
