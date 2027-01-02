@@ -92,7 +92,7 @@ void PackageBuilder::createDeb(const std::string& binaryPath,
         const auto dataTar = root / "data.tar";
         run("tar", {"-C", control.string(), "-cf", controlTar.string(), "."});
         run("tar", {"-C", root.string(), "-cf", dataTar.string(), "usr"});
-        run("zstd", {"-q", "-T0", "-19", "-f", controlTar.string(), "-o",
+        run("zstd", {"-q", "-T0", "-3", "-f", controlTar.string(), "-o",
                      (root / "control.tar.zst").string()});
         run("zstd", {"-q", "-T0", "-19", "-f", dataTar.string(), "-o",
                      (root / "data.tar.zst").string()});
@@ -143,7 +143,7 @@ void PackageBuilder::createAppImage(const std::string& binaryPath,
 
         const auto squashfs = root / "payload.squashfs";
         run("mksquashfs", {appDir.string(), squashfs.string(), "-noappend",
-            "-all-root", "-no-progress", "-comp", "zstd", "-Xcompression-level", "15"});
+            "-all-root", "-no-progress", "-comp", "zstd", "-Xcompression-level", "3"});
         requireFile(squashfs, "PackageBuilder: imagem SquashFS não foi criada.");
         std::ofstream output(outputPath, std::ios::binary | std::ios::trunc);
         appendFile(output, runtime);
