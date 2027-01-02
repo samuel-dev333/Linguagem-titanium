@@ -140,7 +140,7 @@ O LLVM IR gerado contém uma função nativa `main` que chama a função C `puts
 - **CMake:** configuração e build.
 - **Shell:** automação de build, testes e empacotamento.
 - **Assembly:** saída nativa emitida pelo backend LLVM; rotinas escritas manualmente serão usadas apenas quando justificadas por uma otimização específica.
-- **LLVM:** representação intermediária, otimização e geração de código nativo.
+- **LLVM:** representação intermediária, otimização e geração de código nativo para X86, ARM, AArch64, RISC-V e WebAssembly.
 
 A interoperabilidade com outras linguagens será construída por interfaces documentadas, começando por C ABI/FFI e bindings específicos. A compatibilidade depende da ABI, runtime e plataforma de cada linguagem; não é automática nem universal.
 
@@ -277,3 +277,8 @@ Cada arquivo `.AG` é um manifesto JSON separado com plataforma, arquitetura, fo
 ## License
 
 Apache License 2.0. Consulte `LICENSE` ou acesse http://www.apache.org/licenses/
+
+
+## Interoperabilidade planejada
+
+A matriz de integração da Titanium contempla Shell (CLI e automação), C e C++ (ABI/headers), C# (.NET P/Invoke), Assembly (backend LLVM), Python (ctypes), Kotlin (JNI/FFI), Lua (C API), Ruby (Fiddle/FFI) e Rust (extern C). A ABI C é a fronteira comum; bindings específicos serão considerados concluídos somente após implementação e testes automatizados por linguagem. A lista representa o escopo oficial de compatibilidade, não declara bindings completos já disponíveis.
