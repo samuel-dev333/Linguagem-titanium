@@ -3,6 +3,7 @@
 #include "titanium/Linker.hpp"
 #include "titanium/ModuleLoader.hpp"
 #include "titanium/Optimizer.hpp"
+#include "titanium/PackageBuilder.hpp"
 #include "titanium/Parser.hpp"
 #include "titanium/TargetMachine.hpp"
 
@@ -37,6 +38,7 @@ struct CliOptions {
     bool hasOutput = false;
     bool hasCpu = false;
     bool hasFeatures = false;
+    std::string format = "elf";
     titanium::TargetConfig target;
     titanium::LinkerConfig linker;
 };
@@ -147,8 +149,11 @@ bool isAndroidTarget(const std::string& triple) {
 int buildTarget(const titanium::Program& program, const std::string& moduleName,
                 const std::filesystem::path& outputPath,
                 const titanium::TargetConfig& target,
-                titanium::LinkerConfig linker) {
+                titanium::LinkerConfig linker, const std::string& format) {
     if (!prepareOutputDirectory(outputPath)) return 2;
+    std::filesystem::path binaryPath = outputPath;
+    if (format == "deb" || format == "appimage") binaryPath += ".payload";
+    if (format == "bin") linker.arguments.push_back("--oformat=binary");
     const std::string resolvedTriple = target.triple.empty()
         ? std::string{} : titanium::TargetMachine::resolveTriple(target.triple);
     const std::string effectiveTriple = resolvedTriple.empty()
@@ -171,7 +176,7 @@ int buildTarget(const titanium::Program& program, const std::string& moduleName,
         if (pie == linker.arguments.end()) linker.arguments.push_back("-pie");
     }
 
-    std::filesystem::path objectPath = outputPath;
+    std::filesystem::path objectPath = binaryPath;
     bool windowsObject = isWindowsTarget(resolvedTriple);
 #ifdef _WIN32
     if (resolvedTriple.empty()) windowsObject = true;
@@ -184,7 +189,7 @@ int buildTarget(const titanium::Program& program, const std::string& moduleName,
         auto module = codegen.generateModule(program, moduleName, context);
         titanium::Optimizer::optimizeForSpeed(*module);
         titanium::TargetMachine::emitObject(*module, objectPath.string(), target);
-        titanium::Linker::linkExecutable(objectPath.string(), outputPath.string(), linker);
+        titanium::Linker::linkExecutable(objectPath.string(), binaryPath.string(), linker);
 
         std::error_code removeError;
         std::filesystem::remove(objectPath, removeError);
@@ -192,7 +197,22 @@ int buildTarget(const titanium::Program& program, const std::string& moduleName,
             std::cerr << "Aviso: não foi possível remover o objeto temporário '"
                       << objectPath.string() << "': " << removeError.message() << '\n';
         }
-        std::cout << "Executável gerado: " << outputPath.string() << '\n';
+        if (format == "deb") {
+            std::string arch = "amd64";
+            if (effectiveTriple.find("aarch64") != std::string::npos) arch = "arm64";
+            else if (effectiveTriple.find("armv7") != std::string::npos) arch = "armhf";
+            else if (effectiveTriple.find("i386") != std::string::npos ||
+                     effectiveTriple.find("i686") != std::string::npos) arch = "i386";
+            else if (effectiveTriple.find("riscv64") != std::string::npos) arch = "riscv64";
+            titanium::PackageBuilder::createDeb(binaryPath.string(), outputPath.string(),
+                "titanium", TITANIUM_VERSION, arch);
+            std::filesystem::remove(binaryPath);
+        } else if (format == "appimage") {
+            titanium::PackageBuilder::createAppImage(binaryPath.string(),
+                outputPath.string(), "titanium");
+            std::filesystem::remove(binaryPath);
+        }
+        std::cout << "Artefato gerado (" << format << "): " << outputPath.string() << '\n';
         return 0;
     } catch (const std::exception& exception) {
         std::error_code removeError;
@@ -266,6 +286,11 @@ bool parseArguments(int argc, char* argv[], CliOptions& options) {
         } else if (argument == "--linker-arg") {
             if (!readOptionValue(index, argc, argv, argument, value)) return false;
             options.linker.arguments.push_back(value);
+        } else if (argument == "--format") {
+            if (!readOptionValue(index, argc, argv, argument, value)) return false;
+            options.format = value;
+        } else if (argument.rfind("--format=", 0) == 0) {
+            options.format = argument.substr(9);
         } else if (argument == "--oformat=binary") {
             options.linker.arguments.push_back(argument);
         } else if (argument.rfind("--target=", 0) == 0) {
@@ -292,6 +317,16 @@ bool parseArguments(int argc, char* argv[], CliOptions& options) {
     }
 
     if (options.input.empty()) return false;
+    if (options.format != "elf" && options.format != "pe" &&
+        options.format != "bin" && options.format != "deb" &&
+        options.format != "appimage") {
+        std::cerr << "Erro: formato deve ser elf, pe, bin, deb ou appimage.\n";
+        return false;
+    }
+    if (options.command != Command::Build && options.format != "elf") {
+        std::cerr << "Erro: --format só pode ser usado com build.\n";
+        return false;
+    }
     if (options.command == Command::Check &&
         (options.hasOutput || !options.target.triple.empty() ||
          !options.linker.sysroot.empty() || !options.linker.linker.empty() ||
@@ -370,7 +405,7 @@ int main(int argc, char* argv[]) {
 #endif
             }
             return buildTarget(program, options.input.stem().string(), outputPath,
-                               options.target, options.linker);
+                               options.target, options.linker, options.format);
         }
 
         std::filesystem::path outputPath = options.output;
