@@ -65,6 +65,39 @@ int validateElfObject(const std::string& alias,
                   << ", machine=" << machine << ")\n";
         return 2;
     }
+    const int riscvResult = validateElfObject("linux-riscv64", 2, 243);\n    if (riscvResult != 0) return 20 + riscvResult;\n    const int wasmResult = validateWasmObject();\n    if (wasmResult != 0) return 30 + wasmResult;\n    return 0;\n}
+
+
+int validateWasmObject() {
+    const auto outputPath = std::filesystem::temp_directory_path() / "titanium-wasm32.o";
+    std::error_code removeError;
+    std::filesystem::remove(outputPath, removeError);
+    llvm::LLVMContext context;
+    llvm::Module module("wasm32-wasi", context);
+    auto* type = llvm::FunctionType::get(llvm::Type::getInt32Ty(context), false);
+    auto* fn = llvm::Function::Create(type, llvm::GlobalValue::ExternalLinkage, "main", module);
+    auto* block = llvm::BasicBlock::Create(context, "entry", fn);
+    llvm::IRBuilder<> builder(block);
+    builder.CreateRet(llvm::ConstantInt::get(llvm::Type::getInt32Ty(context), 0));
+    titanium::TargetConfig config;
+    config.triple = "wasm32-wasi";
+    try {
+        titanium::TargetMachine::emitObject(module, outputPath.string(), config);
+    } catch (const std::exception& error) {
+        std::cerr << "target_tests: falha WebAssembly: " << error.what() << '\\n';
+        return 1;
+    }
+    unsigned char magic[4] = {};
+    std::ifstream input(outputPath, std::ios::binary);
+    input.read(reinterpret_cast<char*>(magic), sizeof(magic));
+    const bool valid = input.gcount() == 4 && magic[0] == 0x00 &&
+        magic[1] == 0x61 && magic[2] == 0x73 && magic[3] == 0x6d;
+    input.close();
+    std::filesystem::remove(outputPath, removeError);
+    if (!valid) {
+        std::cerr << "target_tests: cabeçalho WebAssembly inválido\\n";
+        return 2;
+    }
     return 0;
 }
 
