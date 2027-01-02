@@ -30,6 +30,8 @@ const std::map<std::string, std::string>& targetAliases() {
         {"linux-x86_64", "x86_64-unknown-linux-gnu"},
         {"linux-arm64", "aarch64-unknown-linux-gnu"},
         {"linux-armv7", "armv7-unknown-linux-gnueabihf"},
+        {"linux-riscv64", "riscv64-unknown-linux-gnu"},
+        {"wasm32-wasi", "wasm32-unknown-wasi"},
         {"windows-x86", "i686-w64-windows-gnu"},
         {"windows-x86_64", "x86_64-w64-windows-gnu"},
         {"windows-arm64", "aarch64-w64-windows-gnu"},
@@ -51,7 +53,7 @@ void initializeTargets() {
         llvm::InitializeAllAsmPrinters();
         llvm::InitializeAllAsmParsers();
 #else
-        // A matriz Titanium usa os backends X86, ARM e AArch64.
+        // Backends exigidos pela matriz multi-arquitetura Titanium.
         LLVMInitializeX86TargetInfo();
         LLVMInitializeX86Target();
         LLVMInitializeX86TargetMC();
@@ -69,6 +71,18 @@ void initializeTargets() {
         LLVMInitializeAArch64TargetMC();
         LLVMInitializeAArch64AsmPrinter();
         LLVMInitializeAArch64AsmParser();
+
+        LLVMInitializeRISCVTargetInfo();
+        LLVMInitializeRISCVTarget();
+        LLVMInitializeRISCVTargetMC();
+        LLVMInitializeRISCVAsmPrinter();
+        LLVMInitializeRISCVAsmParser();
+
+        LLVMInitializeWebAssemblyTargetInfo();
+        LLVMInitializeWebAssemblyTarget();
+        LLVMInitializeWebAssemblyTargetMC();
+        LLVMInitializeWebAssemblyAsmPrinter();
+        LLVMInitializeWebAssemblyAsmParser();
 #endif
     });
 }
